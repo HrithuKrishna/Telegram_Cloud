@@ -1,0 +1,3881 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="theme-color" content="#121210">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="Telegram Cloud">
+	<link rel="icon" type="image/png" href="/logo.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+	<link rel="manifest" href="/manifest.webmanifest">
+	<title>Telegram Cloud</title>
+	<style>
+		html,
+		body {
+			min-height: 100%;
+			margin: 0;
+			background: #121210;
+			color: #f3f1eb;
+			font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+			-webkit-font-smoothing: antialiased;
+			-webkit-text-size-adjust: 100%;
+			overscroll-behavior: none;
+		}
+		body::before {
+			content: "";
+			position: fixed;
+			inset: 0;
+			z-index: 0;
+			pointer-events: none;
+			background: repeating-linear-gradient(
+				to bottom,
+				rgba(255, 232, 175, .024) 0 1px,
+				transparent 1px 4px
+			);
+		}
+		body::after {
+			content: "";
+			position: fixed;
+			inset: 0;
+			z-index: 99;
+			pointer-events: none;
+			background: rgba(255, 214, 120, .018);
+		}
+		button {
+			-webkit-tap-highlight-color: transparent;
+			touch-action: manipulation;
+		}
+		.app-shell {
+			position: relative;
+			z-index: 1;
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			max-width: 600px;
+			height: 100vh;
+			height: 100dvh;
+			overflow: hidden;
+			margin-inline: auto;
+			padding:
+				max(16px, env(safe-area-inset-top))
+				max(12px, env(safe-area-inset-right))
+				calc(60px + env(safe-area-inset-bottom))
+				max(12px, env(safe-area-inset-left));
+			box-sizing: border-box;
+		}
+		.app-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin-top: 4px;
+		}
+		.app-brand {
+			display: flex;
+			align-items: center;
+			gap: clamp(8px, 1.8vw, 11px);
+			min-width: 0;
+		}
+		.brand-logo {
+			display: block;
+			height: clamp(23px, 6.2vw, 31px);
+			width: auto;
+			flex: 0 0 auto;
+			object-fit: contain;
+			filter: drop-shadow(0 2px 8px rgba(45, 140, 255, .28));
+		}
+		.h5 {
+			margin: 0;
+			font-size: auto;
+			font-weight: 500;
+			font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", sans-serif;
+			letter-spacing: -0.02em;
+			white-space: nowrap;
+			max-width: 240px;
+			transition: max-width .28s cubic-bezier(.16, 1, .3, 1), opacity .2s ease;
+		}
+		.pill-search-wrap {
+			position: relative;
+			z-index: 1;
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			width: 0;
+			min-width: 0;
+			margin: 0;
+			padding: 0;
+			opacity: 0;
+			overflow: hidden;
+			pointer-events: none;
+			visibility: hidden;
+			transition:
+				width .34s cubic-bezier(.16, 1, .3, 1),
+				opacity .2s ease,
+				padding .34s cubic-bezier(.16, 1, .3, 1),
+				margin .34s cubic-bezier(.16, 1, .3, 1),
+				visibility 0s linear .34s;
+		}
+		.utility-pill.is-search-open .pill-search-wrap {
+			width: min(210px, calc(100vw - 148px));
+			padding-left: 8px;
+			margin-right: 2px;
+			opacity: 1;
+			pointer-events: auto;
+			visibility: visible;
+			transition:
+				width .34s cubic-bezier(.16, 1, .3, 1),
+				opacity .24s ease .06s,
+				padding .34s cubic-bezier(.16, 1, .3, 1),
+				margin .34s cubic-bezier(.16, 1, .3, 1),
+				visibility 0s linear 0s;
+		}
+		.pill-search-wrap input {
+			flex: 1 1 auto;
+			width: 100%;
+			min-width: 0;
+			padding: 0;
+			border: 0;
+			outline: 0;
+			background: transparent;
+			color: #f2f2f7;
+			font-family: inherit;
+			font-size: 16px;
+			cursor: text;
+			user-select: text;
+			-webkit-user-select: text;
+		}
+		.pill-search-wrap input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+		.pill-search-wrap input::placeholder { color: #8e8e93; }
+		.search-clear {
+			flex: 0 0 auto;
+			padding: 2px 6px;
+			border: 0;
+			background: transparent;
+			color: #98989f;
+			cursor: pointer;
+			font: inherit;
+			font-size: 13px;
+			line-height: 1;
+		}
+		.search-clear[hidden] { display: none; }
+		@media (max-width: 560px) {
+			.app-header.is-search-open .app-brand .h5 {
+				max-width: 0;
+				opacity: 0;
+				overflow: hidden;
+			}
+		}
+		.center-stage {
+			display: grid;
+			grid-template-columns: 1fr;
+			grid-template-rows: minmax(0, 1fr);
+			gap: 0;
+			flex: 1 1 auto;
+			min-height: 0;
+			overflow: hidden;
+			align-items: stretch;
+			padding-top: 14px;
+		}
+		.recent-files {
+			display: flex;
+			flex-direction: column;
+			box-sizing: border-box;
+			width: 100%;
+			height: 100%;
+			min-width: 0;
+			min-height: 0;
+			margin: 0;
+			border: 1px solid #2f2f32;
+			border-radius: 12px;
+			overflow: hidden;
+			background: #1c1c1e;
+			font-variant-numeric: tabular-nums;
+		}
+		.finder-pathbar {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+			align-items: center;
+			gap: 8px;
+			min-height: 35px;
+			padding: 5px 10px;
+			border-bottom: 1px solid #2c2c2f;
+			background: #232325;
+			color: #98989f;
+			font-size: 12px;
+			font-weight: 500;
+			white-space: nowrap;
+			overflow: hidden;
+		}
+		.finder-path-left {
+			display: flex;
+			align-items: center;
+			justify-content: flex-start;
+			gap: 8px;
+			min-width: 0;
+			overflow: hidden;
+		}
+		.finder-disk-btn {
+			display: grid;
+			place-items: center;
+			width: 26px;
+			height: 22px;
+			flex: 0 0 26px;
+			padding: 0;
+			border-radius: 7px;
+			background: rgba(255, 255, 255, .07);
+			border: 1px solid rgba(255, 255, 255, .1);
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 2px rgba(0, 0, 0, .28);
+			cursor: pointer;
+			transition: background .15s ease, border-color .15s ease, transform .15s ease;
+		}
+		.finder-disk-btn svg {
+			width: 16px;
+			height: 16px;
+			display: block;
+			filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .4));
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.finder-disk-btn:hover {
+				background: rgba(255, 255, 255, .12);
+				border-color: rgba(255, 255, 255, .16);
+			}
+		}
+		.finder-disk-btn:active {
+			background: rgba(255, 255, 255, .18);
+			transform: scale(.95);
+		}
+		.finder-nav-group {
+			display: inline-flex;
+			align-items: center;
+			padding: 1px;
+			border-radius: 7px;
+			background: rgba(255, 255, 255, .07);
+			border: 1px solid rgba(255, 255, 255, .1);
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 2px rgba(0, 0, 0, .28);
+		}
+		.finder-nav-divider {
+			width: 1px;
+			height: 13px;
+			flex: 0 0 1px;
+			background: rgba(255, 255, 255, .1);
+		}
+		.finder-path-right {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			justify-self: end;
+			gap: 6px;
+			flex: 0 0 auto;
+		}
+		.recent-files.is-select-mode .finder-check {
+			display: grid;
+			opacity: 1;
+			border-color: #6c6c74;
+		}
+		.finder-back {
+			display: grid;
+			place-items: center;
+			width: 24px;
+			height: 20px;
+			flex: 0 0 24px;
+			padding: 0;
+			border: 0;
+			border-radius: 5px;
+			background: transparent;
+			color: #e5e5ea;
+			cursor: pointer;
+			transition: background .15s ease, color .15s ease, opacity .15s ease;
+		}
+		.finder-back:disabled {
+			opacity: .32;
+			cursor: default;
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.finder-back:not(:disabled):hover { background: rgba(255, 255, 255, .12); color: #fff; }
+		}
+		.finder-back:not(:disabled):active { background: rgba(255, 255, 255, .18); }
+		.finder-back svg {
+			width: 14px;
+			height: 14px;
+			flex: 0 0 14px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.8;
+		}
+		.finder-crumbs {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			justify-self: center;
+			gap: 5px;
+			max-width: 100%;
+			min-width: 0;
+			overflow: hidden;
+		}
+		.finder-crumb {
+			margin: 0;
+			max-width: 100%;
+			padding: 2px 4px;
+			border: 0;
+			border-radius: 4px;
+			background: transparent;
+			color: #98989f;
+			cursor: pointer;
+			font: inherit;
+			font-size: 12px;
+			font-weight: 500;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			text-align: center;
+			transition: background .15s ease, color .15s ease;
+		}
+		@media (max-width: 480px) {
+			.finder-pathbar {
+				grid-template-columns: auto minmax(0, 1fr) auto;
+			}
+			.finder-crumbs {
+				width: 100%;
+			}
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.finder-crumb:not(.is-current):hover { background: rgba(255, 255, 255, .08); color: #e5e5ea; }
+		}
+		.finder-crumb.is-current {
+			color: #f2f2f7;
+			font-weight: 600;
+			cursor: default;
+		}
+		.finder-pathbar .finder-sep { color: #636366; font-size: 11px; flex: 0 0 auto; }
+		.finder-columns,
+		.recent-row {
+			display: grid;
+			grid-template-columns: minmax(0, 1.35fr) minmax(68px, .52fr) minmax(54px, .42fr) minmax(74px, .52fr);
+			align-items: center;
+		}
+		.finder-columns {
+			flex: 0 0 auto;
+			border-bottom: 1px solid #303033;
+			background: #1e1e20;
+		}
+		.finder-col {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 4px;
+			min-width: 0;
+			padding: 6px 10px;
+			border: 0;
+			background: transparent;
+			color: #98989f;
+			cursor: pointer;
+			font: inherit;
+			font-size: 11.5px;
+			font-weight: 500;
+			text-align: left;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			transition: color .15s ease, background .15s ease;
+		}
+		.finder-col + .finder-col { border-left: 1px solid #2c2c2f; }
+		@media (hover: hover) and (pointer: fine) {
+			.finder-col:hover { color: #e5e5ea; background: rgba(255, 255, 255, .03); }
+		}
+		.finder-col.is-sorted { color: #f2f2f7; font-weight: 600; }
+		.finder-col svg {
+			width: 11px;
+			height: 11px;
+			flex: 0 0 11px;
+			fill: none;
+			stroke: #8e8e93;
+			stroke-width: 1.9;
+			opacity: 0;
+			transition: transform .18s ease, opacity .15s ease;
+		}
+		.finder-col.is-sorted svg { opacity: 1; }
+		.finder-col.is-desc svg { transform: rotate(180deg); }
+		.finder-rows {
+			flex: 1 1 auto;
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			background: repeating-linear-gradient(
+				to bottom,
+				#1c1c1e 0 30px,
+				#262628 30px 60px
+			);
+		}
+		@supports not selector(::-webkit-scrollbar) {
+			.finder-rows {
+				scrollbar-width: thin;
+				scrollbar-color: #46464e #1a1a1c;
+			}
+		}
+		.finder-rows::-webkit-scrollbar {
+			width: 10px;
+			background: #1a1a1c;
+		}
+		.finder-rows::-webkit-scrollbar-track {
+			background: #1a1a1c;
+			border-left: 1px solid #2b2b2f;
+		}
+		.finder-rows::-webkit-scrollbar-thumb {
+			border: 2px solid #1a1a1c;
+			border-radius: 999px;
+			background: #3f3f46;
+		}
+		.finder-rows::-webkit-scrollbar-thumb:hover { background: #5a5a64; }
+		.finder-rows::-webkit-scrollbar-corner { background: #1a1a1c; }
+		.recent-row {
+			width: 100%;
+			height: 30px;
+			min-height: 30px;
+			flex: 0 0 auto;
+			padding: 0;
+			border: 0;
+			background: #1c1c1e;
+			color: inherit;
+			cursor: default;
+			font: inherit;
+			text-align: left;
+			user-select: none;
+			-webkit-user-select: none;
+			transition: background .12s ease;
+		}
+		.recent-row:nth-child(even) { background: #262628; }
+		.recent-row.is-empty { pointer-events: none; }
+		.recent-row:focus-visible { outline: 2px solid #0a84ff; outline-offset: -2px; }
+		@media (hover: hover) and (pointer: fine) {
+			.recent-row:not(.is-empty):not(.is-selected):hover { background: #2d2d30; }
+		}
+		.recent-row.is-selected {
+			background: #162942;
+			color: #fff;
+		}
+		.recent-row.is-selected .finder-date,
+		.recent-row.is-selected .finder-size,
+		.recent-row.is-selected .finder-kind,
+		.recent-row.is-selected .finder-chevron { color: #d5e5ff; stroke: #d5e5ff; }
+		.finder-cell {
+			min-width: 0;
+			padding: 5px 10px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.finder-name {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+			padding-left: calc(10px + var(--depth, 0) * 16px);
+			font-size: 13px;
+			font-weight: 500;
+			color: #f2f2f7;
+		}
+		.finder-check {
+			display: none;
+			place-items: center;
+			width: 15px;
+			height: 15px;
+			flex: 0 0 15px;
+			padding: 0;
+			border: 1.5px solid #45454b;
+			border-radius: 4px;
+			background: transparent;
+			color: #2f96ff;
+			cursor: pointer;
+			opacity: 1;
+			transition: border-color .15s ease, background .15s ease;
+		}
+		.finder-check svg {
+			width: 11px;
+			height: 11px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2.5;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			opacity: 0;
+			transform: scale(.7);
+			transition: opacity .14s ease, transform .14s ease;
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.recent-files.is-select-mode .recent-row:hover .finder-check,
+			.finder-check:focus-visible { border-color: #8e8e93; }
+		}
+		.recent-row.is-selected .finder-check {
+			opacity: 1;
+			border-color: #0a84ff;
+			background: rgba(10, 132, 255, .18);
+			color: #369cff;
+		}
+		.recent-row.is-selected .finder-check svg {
+			opacity: 1;
+			transform: scale(1);
+		}
+		.finder-toggle {
+			display: grid;
+			place-items: center;
+			width: 14px;
+			height: 14px;
+			flex: 0 0 14px;
+			padding: 0;
+			border: 0;
+			background: transparent;
+			cursor: pointer;
+		}
+		.finder-toggle.is-blank { visibility: hidden; pointer-events: none; }
+		.finder-chevron {
+			width: 10px;
+			height: 10px;
+			fill: none;
+			stroke: #7a7a80;
+			stroke-width: 2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+			transition: transform .16s ease;
+		}
+		.finder-toggle.is-expanded .finder-chevron { transform: rotate(90deg); }
+		.recent-icon {
+			display: grid;
+			place-items: center;
+			width: 16px;
+			height: 16px;
+			flex: 0 0 16px;
+			color: #ff6961;
+		}
+		.recent-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+		.recent-icon.folder { color: #2b8eff; }
+		.recent-icon.folder svg { fill: currentColor; stroke: #4da3ff; stroke-width: 1.2; }
+		.recent-icon.archive { color: #bf9af7; }
+		.recent-icon.image { color: #64d2ff; }
+		.recent-icon.doc { color: #5e9eff; }
+		.recent-icon.video { color: #ffd60a; }
+		.finder-filename {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.finder-date,
+		.finder-size,
+		.finder-kind {
+			color: #9e9ea6;
+			font-size: 12.5px;
+			font-weight: 400;
+		}
+		.finder-kind {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 6px;
+		}
+		.finder-kind-label {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.finder-star {
+			display: grid;
+			place-items: center;
+			width: 18px;
+			height: 18px;
+			flex: 0 0 18px;
+			padding: 0;
+			border: 0;
+			border-radius: 4px;
+			background: transparent;
+			color: #7c7c82;
+			cursor: pointer;
+			opacity: 0;
+			transition: opacity .15s ease, color .15s ease, transform .15s ease;
+		}
+		.finder-star svg {
+			width: 12px;
+			height: 12px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.8;
+		}
+		.finder-star.is-starred {
+			opacity: 1;
+			color: #0a84ff;
+		}
+		.finder-star.is-starred svg { fill: currentColor; }
+		.recent-row.is-selected .finder-star {
+			opacity: 1;
+			color: rgba(255, 255, 255, .92);
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.recent-row:hover .finder-star,
+			.finder-star:focus-visible { opacity: 1; }
+		}
+		@media (hover: none) {
+			.finder-star { opacity: .65; }
+		}
+		.finder-empty-state {
+			flex: 1 1 auto;
+			display: grid;
+			place-items: center;
+			padding: 28px 16px;
+			background: #1c1c1e;
+			text-align: center;
+			color: #8e8e93;
+			font-size: 13px;
+		}
+		.finder-statusbar {
+			flex: 0 0 auto;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			padding: 6px 12px;
+			border-top: 1px solid #2c2c2f;
+			background: #1a1a1c;
+			color: #8e8e93;
+			font-size: 11.5px;
+		}
+		.finder-statusbar span {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.finder-open-btn {
+			flex: 0 0 auto;
+			padding: 2px 8px;
+			border: 0;
+			border-radius: 5px;
+			background: rgba(10, 132, 255, .18);
+			color: #409cff;
+			cursor: pointer;
+			font: inherit;
+			font-size: 11px;
+			font-weight: 500;
+		}
+		.finder-open-btn[hidden] { display: none; }
+		.finder-path-actions,
+		.finder-status-actions {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			flex: 0 0 auto;
+		}
+		.finder-view-switch {
+			display: inline-flex;
+			align-items: center;
+			gap: 2px;
+			padding: 2px;
+			border-radius: 7px;
+			background: rgba(255, 255, 255, .05);
+			border: 1px solid rgba(255, 255, 255, .08);
+			flex: 0 0 auto;
+		}
+		.finder-view-btn {
+			display: grid;
+			place-items: center;
+			width: 22px;
+			height: 18px;
+			padding: 0;
+			border: 0;
+			border-radius: 5px;
+			background: transparent;
+			color: #8e8e93;
+			cursor: pointer;
+			transition: background .15s ease, color .15s ease;
+		}
+		.finder-view-btn svg {
+			width: 13px;
+			height: 13px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.9;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+		.finder-view-btn.is-active {
+			background: rgba(255, 255, 255, .14);
+			color: #f5f5f7;
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.finder-view-btn:not(.is-active):hover { color: #e5e5ea; background: rgba(255, 255, 255, .06); }
+		}
+		.finder-grid-meta { display: none; }
+		.finder-icon-btn {
+			display: grid;
+			place-items: center;
+			width: 22px;
+			height: 22px;
+			padding: 0;
+			border: 0;
+			border-radius: 5px;
+			background: transparent;
+			color: #98989f;
+			cursor: pointer;
+			transition: background .15s ease, color .15s ease;
+		}
+		.finder-icon-btn svg {
+			width: 14px;
+			height: 14px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.8;
+		}
+		.finder-icon-btn[hidden] { display: none; }
+		@media (hover: hover) and (pointer: fine) {
+			.finder-icon-btn:hover { background: rgba(255, 255, 255, .08); color: #f2f2f7; }
+		}
+		.finder-icon-btn.is-spinning svg { animation: spin .8s linear infinite; }
+		@keyframes spin { to { transform: rotate(360deg); } }
+		.finder-inline-create {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 6px 12px;
+			border-bottom: 1px solid #2c2c2f;
+			background: #1a1a1d;
+		}
+		.finder-inline-create[hidden] { display: none; }
+		.finder-inline-create input {
+			flex: 1;
+			min-width: 0;
+			padding: 5px 9px;
+			border: 1px solid #38383c;
+			border-radius: 6px;
+			outline: 0;
+			background: #121214;
+			color: #f2f2f7;
+			font: inherit;
+			font-size: 12.5px;
+		}
+		.finder-inline-create input:focus { border-color: #0a84ff; }
+		.finder-open-btn.is-danger {
+			background: rgba(255, 69, 58, .16);
+			color: #ff6961;
+		}
+		.finder-connect-cta {
+			margin-top: 12px;
+			padding: 8px 16px;
+			border: 0;
+			border-radius: 999px;
+			background: #0a84ff;
+			color: #fff;
+			cursor: pointer;
+			font: inherit;
+			font-size: 13px;
+			font-weight: 500;
+		}
+		.action-sub {
+			display: block;
+			margin-top: 1px;
+			color: #8e8e93;
+			font-size: 10.5px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.action-sub.is-online { color: #30d158; }
+		.recent-files.is-drop-active {
+			border-color: #0a84ff;
+			box-shadow: 0 0 0 1px rgba(10, 132, 255, .45);
+		}
+		.tg-modal-backdrop {
+			position: fixed;
+			inset: 0;
+			z-index: 30;
+			display: grid;
+			place-items: center;
+			padding: 16px;
+			background: rgba(0, 0, 0, .68);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+		}
+		.tg-modal-backdrop[hidden] { display: none; }
+		.mac-dialog {
+			box-sizing: border-box;
+			width: min(376px, 100%);
+			border: 1px solid rgba(255, 255, 255, .14);
+			border-radius: 14px;
+			background: rgba(32, 32, 36, .9);
+			backdrop-filter: blur(28px) saturate(185%);
+			-webkit-backdrop-filter: blur(28px) saturate(185%);
+			color: #f5f5f7;
+			font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+			box-shadow:
+				inset 0 1px 0 rgba(255, 255, 255, .12),
+				0 28px 72px rgba(0, 0, 0, .78);
+			overflow: hidden;
+		}
+		.mac-titlebar {
+			position: relative;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			height: 36px;
+			padding: 0 14px;
+			border-bottom: 1px solid rgba(255, 255, 255, .08);
+			background: rgba(255, 255, 255, .035);
+			user-select: none;
+			-webkit-user-select: none;
+		}
+		.mac-traffic-lights {
+			position: absolute;
+			left: 12px;
+			display: inline-flex;
+			align-items: center;
+			gap: 7px;
+		}
+		.mac-close-box {
+			display: grid;
+			place-items: center;
+			width: 12px;
+			height: 12px;
+			padding: 0;
+			border: .5px solid rgba(0, 0, 0, .28);
+			border-radius: 50%;
+			background: #ff5f57;
+			color: #4d0000;
+			font-size: 9px;
+			font-weight: 700;
+			line-height: 1;
+			cursor: pointer;
+			transition: filter .12s ease;
+		}
+		.mac-close-box span { opacity: 0; transition: opacity .12s ease; }
+		.mac-close-box:hover span,
+		.mac-close-box:focus-visible span { opacity: 1; }
+		.mac-close-box:active { filter: brightness(.85); }
+		.mac-title {
+			font-size: 12.5px;
+			font-weight: 600;
+			letter-spacing: -0.01em;
+			color: #e5e5ea;
+			max-width: calc(100% - 60px);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.mac-body {
+			padding: 16px 18px;
+			font-size: 12.5px;
+			line-height: 1.45;
+		}
+		.mac-info-head {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin-bottom: 14px;
+		}
+		.mac-disk-hero {
+			width: 40px;
+			height: 40px;
+			flex: 0 0 40px;
+			filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45));
+		}
+		.mac-drive-title {
+			margin: 0;
+			font-size: 14px;
+			font-weight: 600;
+			color: #f5f5f7;
+			word-break: break-word;
+		}
+		.mac-drive-sub {
+			margin: 2px 0 0;
+			font-size: 11.5px;
+			color: #98989f;
+		}
+		.mac-storage-box {
+			padding: 12px 13px;
+			border: 1px solid rgba(255, 255, 255, .08);
+			border-radius: 10px;
+			background: rgba(255, 255, 255, .045);
+		}
+		.mac-stat-grid {
+			display: grid;
+			grid-template-columns: auto 1fr;
+			gap: 6px 14px;
+			font-variant-numeric: tabular-nums;
+		}
+		.mac-stat-label {
+			font-weight: 500;
+			color: #98989f;
+			text-align: right;
+		}
+		.mac-stat-value {
+			color: #f5f5f7;
+			font-weight: 500;
+		}
+		.mac-stat-value.is-free {
+			color: #30d158;
+			font-weight: 600;
+		}
+		.mac-bar-wrap {
+			margin-top: 12px;
+			padding-top: 10px;
+			border-top: 1px solid rgba(255, 255, 255, .08);
+		}
+		.mac-bar-track {
+			display: flex;
+			width: 100%;
+			height: 8px;
+			border: 0;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, .1);
+			box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
+			overflow: hidden;
+		}
+		.mac-bar-seg { height: 100%; min-width: 0; }
+		.mac-bar-legend {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px 12px;
+			margin-top: 9px;
+			font-size: 11px;
+			color: #a1a1a8;
+		}
+		.mac-leg-item {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+		}
+		.mac-leg-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			border: 0;
+		}
+		.mac-footer {
+			display: flex;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 8px;
+			margin-top: 14px;
+		}
+		.mac-btn {
+			min-width: 72px;
+			padding: 6px 16px;
+			border: 1px solid rgba(255, 255, 255, .12);
+			border-radius: 7px;
+			background: rgba(255, 255, 255, .09);
+			color: #f5f5f7;
+			font: inherit;
+			font-size: 12.5px;
+			font-weight: 500;
+			cursor: pointer;
+			transition: background .15s ease, border-color .15s ease;
+		}
+		.mac-btn:hover { background: rgba(255, 255, 255, .14); }
+		.mac-btn:active { background: rgba(255, 255, 255, .2); }
+		.mac-btn.is-default {
+			background: #0a84ff;
+			border-color: rgba(84, 169, 255, .6);
+			color: #fff;
+			box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+		}
+		.mac-btn.is-default:hover { background: #1a8eff; }
+		.mac-btn.is-default:active { background: #0071e3; }
+		.mac-btn[hidden] { display: none; }
+		.tg-modal {
+			box-sizing: border-box;
+			width: min(410px, 100%);
+			padding: 20px;
+			border: 1px solid #2f2f34;
+			border-radius: 18px;
+			background: #1c1c1e;
+			color: #f2f2f7;
+			box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+		}
+		.tg-modal-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			margin-bottom: 12px;
+		}
+		.tg-modal-header h3 { margin: 0; font-size: 17px; font-weight: 600; }
+		.tg-modal-close {
+			width: 28px;
+			height: 28px;
+			border: 0;
+			border-radius: 50%;
+			background: #2c2c2e;
+			color: #aeaeb2;
+			cursor: pointer;
+			font: inherit;
+			font-size: 15px;
+		}
+		.tg-modal-copy {
+			margin: 0 0 14px;
+			color: #98989f;
+			font-size: 13px;
+			line-height: 1.45;
+		}
+		.tg-field {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			margin-bottom: 12px;
+		}
+		.tg-field[hidden] { display: none; }
+		.tg-field label { color: #aeaeb2; font-size: 12px; font-weight: 500; }
+		.tg-field input,
+		.tg-field select {
+			box-sizing: border-box;
+			width: 100%;
+			padding: 10px 12px;
+			border: 1px solid #35353a;
+			border-radius: 10px;
+			outline: 0;
+			background: #121214;
+			color: #f2f2f7;
+			font: inherit;
+			font-size: 14px;
+		}
+		.tg-field input:focus,
+		.tg-field select:focus { border-color: #0a84ff; }
+		.tg-btn-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin-top: 8px;
+		}
+		.tg-btn {
+			flex: 1;
+			padding: 10px 14px;
+			border: 0;
+			border-radius: 10px;
+			background: #2c2c2e;
+			color: #f2f2f7;
+			cursor: pointer;
+			font: inherit;
+			font-size: 14px;
+			font-weight: 500;
+		}
+		.tg-btn.is-primary { background: #0a84ff; color: #fff; }
+		.tg-btn.is-danger { background: rgba(255, 69, 58, .18); color: #ff6961; }
+		.tg-btn:disabled { opacity: .55; cursor: wait; }
+		.tg-msg {
+			min-height: 18px;
+			margin: 10px 0 0;
+			color: #ff6961;
+			font-size: 12.5px;
+		}
+		.tg-msg.is-ok { color: #30d158; }
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
+		.file-input { display: none; }
+		.bottom-controls {
+			position: fixed;
+			z-index: 5;
+			left: 50%;
+			bottom: max(6px, env(safe-area-inset-bottom));
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			box-sizing: border-box;
+			width: min(276px, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+			transform: translateX(-50%);
+		}
+		.header-actions {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex: 0 0 auto;
+		}
+		.bottom-nav,
+		.utility-pill,
+		.actions-pill,
+		.profile-pill-btn {
+			position: relative;
+			--tx: 1;
+			--ty: 1;
+			--sx: 0px;
+			--sy: 0px;
+			--svx: 1;
+			--svy: 1;
+			--ox: 50%;
+			--oy: 50%;
+			background: rgba(76, 75, 72, .36);
+			box-shadow:
+				0 14px 36px rgba(0, 0, 0, .52),
+				0 2px 8px rgba(0, 0, 0, .28);
+			backdrop-filter: blur(16px) saturate(185%) brightness(1.05);
+			-webkit-backdrop-filter: blur(16px) saturate(185%) brightness(1.05);
+			isolation: isolate;
+			transform-origin: var(--ox) var(--oy);
+			transform: translate3d(var(--sx), var(--sy), 0) scale(calc(var(--tx) * var(--svx)), calc(var(--ty) * var(--svy)));
+			transition:
+				transform .48s cubic-bezier(.16, 1, .3, 1),
+				color .2s ease;
+		}
+		.bottom-nav {
+			box-shadow:
+				0 6px 18px rgba(0, 0, 0, .42),
+				0 1px 4px rgba(0, 0, 0, .25);
+			will-change: transform;
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.bottom-nav:hover,
+			.utility-pill:not(.is-search-open):hover,
+			.actions-pill:hover,
+			.profile-pill-btn:hover {
+				--tx: var(--hx, 1.05);
+				--ty: var(--hy, 1.05);
+			}
+			.bottom-nav:hover::before,
+			.utility-pill:hover::before,
+			.actions-pill:hover::before,
+			.profile-pill-btn:hover::before { opacity: 1; }
+		}
+		.bottom-nav:active,
+		.utility-pill:not(.is-search-open):active,
+		.actions-pill:active,
+		.profile-pill-btn:active {
+			--tx: var(--px, 1.06);
+			--ty: var(--py, 1.06);
+		}
+		.bottom-nav.is-dragging,
+		.utility-pill.is-dragging,
+		.actions-pill.is-dragging,
+		.profile-pill-btn.is-dragging {
+			--tx: var(--hx, 1.05);
+			--ty: var(--hy, 1.05);
+			transition: color .2s ease;
+		}
+		.bottom-nav.is-bouncing,
+		.utility-pill.is-bouncing,
+		.actions-pill.is-bouncing,
+		.profile-pill-btn.is-bouncing {
+			animation: gel-swell .52s cubic-bezier(.16, 1, .3, 1);
+		}
+		@keyframes gel-swell {
+			0% { transform: translate3d(0, 0, 0) scale(var(--tx), var(--ty)); }
+			36% { transform: translate3d(0, 0, 0) scale(var(--px, 1.06), var(--py, 1.06)); }
+			100% { transform: translate3d(0, 0, 0) scale(var(--tx), var(--ty)); }
+		}
+		.bottom-nav::before,
+		.utility-pill::before,
+		.actions-pill::before,
+		.profile-pill-btn::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: 0;
+			border-radius: inherit;
+			background: radial-gradient(
+				200px circle at var(--mx, 50%) var(--my, 50%),
+				rgba(255, 255, 255, .09) 0%,
+				rgba(255, 255, 255, .055) 28%,
+				rgba(255, 255, 255, .02) 56%,
+				transparent 85%
+			);
+			opacity: 0;
+			transition: opacity .35s ease;
+			pointer-events: none;
+		}
+		.bottom-nav::after,
+		.utility-pill::after,
+		.actions-pill::after,
+		.profile-pill-btn::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			padding: 1px;
+			border-radius: inherit;
+			background: linear-gradient(
+				135deg,
+				rgba(255, 255, 255, .58) 0%,
+				rgba(255, 255, 255, .22) 24%,
+				rgba(255, 255, 255, .06) 52%,
+				rgba(255, 255, 255, .14) 78%,
+				rgba(255, 255, 255, .42) 100%
+			);
+			-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+			-webkit-mask-composite: xor;
+			mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+			mask-composite: exclude;
+			pointer-events: none;
+		}
+		.profile-pill-btn {
+			display: grid;
+			place-items: center;
+			flex: 0 0 auto;
+			width: clamp(32px, 8.5vw, 38px);
+			height: clamp(32px, 8.5vw, 38px);
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			color: #fff;
+			cursor: grab;
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+		}
+		.profile-pill-btn::before { z-index: 2; }
+		.profile-pill-btn::after { z-index: 3; }
+		.profile-pill-btn.is-dragging { cursor: grabbing; }
+		.profile-pill-btn:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+		.profile-avatar {
+			position: absolute;
+			inset: 0;
+			z-index: 1;
+			width: 100%;
+			height: 100%;
+			border-radius: 50%;
+			object-fit: cover;
+			pointer-events: none;
+		}
+		.profile-avatar[hidden] { display: none; }
+		.profile-fallback {
+			position: absolute;
+			inset: 0;
+			z-index: 1;
+			display: grid;
+			place-items: center;
+			width: 100%;
+			height: 100%;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, .08);
+			color: #f2f2f7;
+			font-size: 13px;
+			font-weight: 600;
+			pointer-events: none;
+		}
+		.profile-fallback[hidden] { display: none; }
+		.profile-fallback.is-online {
+			background: rgba(10, 132, 255, .22);
+			color: #66b2ff;
+		}
+		.profile-fallback svg {
+			width: 16px;
+			height: 16px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.9;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+		.profile-dot {
+			position: absolute;
+			right: -1px;
+			bottom: -1px;
+			z-index: 4;
+			width: 9px;
+			height: 9px;
+			border: 1.5px solid #141416;
+			border-radius: 50%;
+			background: #636366;
+			pointer-events: none;
+		}
+		.profile-dot.is-online { background: #30d158; }
+		.bottom-nav {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			align-content: center;
+			gap: 1px;
+			flex: 1;
+			min-width: 0;
+			box-sizing: border-box;
+			height: 46px;
+			padding: 4px;
+			border: 0;
+			border-radius: 999px;
+			cursor: grab;
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+		}
+		.nav-indicator {
+			position: absolute;
+			z-index: 0;
+			top: 4px;
+			bottom: 4px;
+			left: 0;
+			--ix: 0px;
+			--isx: 1;
+			--isy: 1;
+			--vsx: 1;
+			--vsy: 1;
+			box-sizing: border-box;
+			border: 0;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, .045);
+			box-shadow:
+				inset 0 1px 2px rgba(255, 255, 255, .1),
+				inset 0 -1.5px 2px rgba(0, 0, 0, .28),
+				0 2px 6px rgba(0, 0, 0, .24);
+			transform: translate3d(var(--ix), 0, 0) scale(calc(var(--isx) * var(--vsx)), calc(var(--isy) * var(--vsy)));
+			will-change: transform;
+			pointer-events: none;
+			transition:
+				transform .44s cubic-bezier(.16, 1, .3, 1),
+				width .44s cubic-bezier(.16, 1, .3, 1),
+				background .22s ease,
+				box-shadow .22s ease;
+		}
+		.nav-indicator::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			padding: 1px;
+			border-radius: inherit;
+			background: linear-gradient(
+				145deg,
+				rgba(255, 255, 255, .26) 0%,
+				rgba(255, 255, 255, .07) 26%,
+				rgba(0, 0, 0, .14) 50%,
+				rgba(255, 255, 255, .06) 76%,
+				rgba(255, 255, 255, .2) 100%
+			);
+			-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+			-webkit-mask-composite: xor;
+			mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+			mask-composite: exclude;
+			opacity: .42;
+			transition: opacity .22s ease;
+			pointer-events: none;
+		}
+		.bottom-nav:active .nav-indicator::after,
+		.bottom-nav.is-dragging .nav-indicator::after {
+			opacity: .68;
+		}
+		.bottom-nav:active .nav-indicator,
+		.bottom-nav.is-dragging .nav-indicator {
+			--isx: var(--gix, 1.14);
+			--isy: var(--giy, 1.42);
+			background: rgba(255, 255, 255, .055);
+			box-shadow:
+				inset 0 1px 2.5px rgba(255, 255, 255, .15),
+				inset 0 -1.5px 2.5px rgba(0, 0, 0, .34),
+				0 4px 12px rgba(0, 0, 0, .32);
+		}
+		.bottom-nav.is-dragging .nav-indicator {
+			transition: background .18s ease, box-shadow .18s ease;
+		}
+		.bottom-nav.is-bouncing .nav-indicator {
+			animation: nav-pill-bounce .48s cubic-bezier(.16, 1, .3, 1);
+		}
+		@keyframes nav-pill-bounce {
+			0% { transform: translate3d(var(--ix), 0, 0) scale(1, 1); }
+			42% { transform: translate3d(var(--ix), 0, 0) scale(var(--gix, 1.14), var(--giy, 1.42)); }
+			100% { transform: translate3d(var(--ix), 0, 0) scale(var(--isx), var(--isy)); }
+		}
+		.utility-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 2px;
+			flex: 0 0 auto;
+			box-sizing: border-box;
+			height: clamp(32px, 8.5vw, 38px);
+			padding: 3px;
+			border: 0;
+			border-radius: 999px;
+			overflow: hidden;
+			cursor: grab;
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+		}
+		.actions-pill {
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: auto;
+			align-items: center;
+			gap: 2px;
+			flex: 0 0 auto;
+			box-sizing: border-box;
+			height: clamp(32px, 8.5vw, 38px);
+			padding: 3px;
+			border: 0;
+			border-radius: 999px;
+			cursor: grab;
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+		}
+		.actions-pill[hidden] { display: none; }
+		.bottom-nav.is-dragging,
+		.bottom-nav.is-dragging button,
+		.utility-pill.is-dragging,
+		.utility-pill.is-dragging button,
+		.actions-pill.is-dragging,
+		.actions-pill.is-dragging button { cursor: grabbing; }
+		.pill-btn {
+			display: grid;
+			place-items: center;
+			position: relative;
+			z-index: 1;
+			box-sizing: border-box;
+			width: clamp(26px, 7vw, 32px);
+			height: clamp(26px, 7vw, 32px);
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: transparent;
+			color: #fff;
+			cursor: grab;
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+			transition: color .2s ease, transform .24s cubic-bezier(.16, 1, .3, 1);
+		}
+		.pill-btn[hidden] { display: none; }
+		.pill-sep {
+			position: relative;
+			z-index: 1;
+			width: 1px;
+			height: 16px;
+			flex: 0 0 1px;
+			margin: 0 2px;
+			border-radius: 1px;
+			background: rgba(255, 255, 255, .2);
+			pointer-events: none;
+		}
+		.pill-btn[hidden] + .pill-sep { display: none; }
+		.pill-btn.is-danger { color: #ff6961; }
+		.pill-btn:active,
+		.pill-btn[aria-expanded="true"],
+		.pill-btn[aria-pressed="true"] { color: #0a84ff; }
+		.pill-btn.is-danger:active { color: #ff453a; }
+		.pill-btn:focus-visible { outline: 2px solid #0a84ff; outline-offset: -2px; }
+		.pill-btn svg {
+			width: 16px;
+			height: 16px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.9;
+		}
+		.bottom-nav button {
+			--fish-x: 1;
+			--fish-y: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 2px;
+			min-width: 0;
+			min-height: 0;
+			position: relative;
+			z-index: 1;
+			border: 0;
+			border-radius: 999px;
+			background: transparent;
+			color: #a8a8b0;
+			cursor: grab;
+			font: inherit;
+			font-size: 10px;
+			line-height: 1.05;
+			white-space: nowrap;
+			touch-action: none;
+			user-select: none;
+			-webkit-user-select: none;
+			transform: translate3d(0, 0, 0) scale(var(--fish-x), var(--fish-y));
+			transform-origin: center center;
+			will-change: transform;
+			transition: color .2s ease, transform .38s cubic-bezier(.16, 1, .3, 1);
+		}
+		.bottom-nav.is-dragging button {
+			transition: color .14s ease;
+		}
+		.bottom-nav button.active {
+			color: #409cff;
+		}
+		.bottom-nav button:active {
+			color: #409cff;
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.pill-btn:hover { transform: scale(1.06); }
+			.bottom-nav button:hover { color: #e5e5ea; }
+		}
+		.bottom-nav button:focus-visible { outline: 2px solid #0a84ff; outline-offset: -3px; }
+		.bottom-nav svg {
+			width: 16px;
+			height: 16px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.8;
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.bottom-nav,
+			.nav-indicator,
+			.utility-pill,
+			.actions-pill,
+			.pill-btn,
+			.pill-search-wrap,
+			.profile-pill-btn,
+			.bottom-nav button {
+				transition: none;
+				animation: none;
+			}
+		}
+		@media (max-height: 500px) and (orientation: landscape) {
+			.app-shell { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+			.bottom-controls { bottom: max(8px, env(safe-area-inset-bottom)); }
+			.bottom-nav { height: 42px; }
+		}
+		@media (min-width: 768px) {
+			.app-shell {
+				max-width: 1400px;
+				padding: 28px clamp(16px, 2.5vw, 32px) 64px;
+			}
+			.h3 { font-size: 36px; }
+			.utility-pill,
+			.actions-pill { height: 38px; }
+			.profile-pill-btn { width: 38px; height: 38px; }
+			.profile-fallback svg { width: 17px; height: 17px; }
+			.pill-btn { width: 32px; height: 32px; }
+			.pill-btn svg { width: 17px; height: 17px; }
+			.utility-pill.is-search-open .pill-search-wrap {
+				width: clamp(180px, 24vw, 250px);
+			}
+			.pill-search-wrap input { font-size: 14px; }
+			.center-stage {
+				grid-template-columns: 1fr;
+				grid-template-rows: minmax(0, 1fr);
+				gap: 0;
+				padding-top: 18px;
+			}
+			.finder-columns,
+			.recent-row {
+				grid-template-columns: minmax(0, 2fr) minmax(110px, .55fr) minmax(78px, .4fr) minmax(120px, .55fr);
+			}
+			.finder-rows {
+				background: repeating-linear-gradient(
+					to bottom,
+					#1c1c1e 0 28px,
+					#262628 28px 56px
+				);
+			}
+			.recent-row {
+				height: 28px;
+				min-height: 28px;
+			}
+			.finder-col,
+			.finder-cell { padding: 5px 12px; }
+			.bottom-controls {
+				width: min(304px, calc(100vw - 32px));
+				bottom: 8px;
+			}
+		}
+
+		/* Grid view layout for #finderSection */
+		.recent-files.is-grid-view .finder-columns { display: none; }
+		.recent-files.is-grid-view .finder-rows {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+			grid-auto-rows: max-content;
+			align-content: start;
+			gap: 14px;
+			padding: 14px;
+			background: #1c1c1e;
+		}
+		.recent-files.is-grid-view .finder-empty-state {
+			grid-column: 1 / -1;
+			min-height: 100%;
+		}
+		.recent-files.is-grid-view .recent-row {
+			position: relative;
+			box-sizing: border-box;
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			width: 100%;
+			min-width: 0;
+			height: auto;
+			min-height: 0;
+			margin: 0;
+			padding: 2px;
+			overflow: hidden;
+			border-radius: 10px;
+			background: transparent;
+			border: 0;
+			text-align: center;
+			transition: opacity .14s ease;
+		}
+		.recent-files.is-grid-view .recent-row:nth-child(even) { background: transparent; }
+		@media (hover: hover) and (pointer: fine) {
+			.recent-files.is-grid-view .recent-row:not(.is-empty):not(.is-selected):hover {
+				background: transparent;
+			}
+			.recent-files.is-grid-view .recent-row:not(.is-empty):hover .recent-icon {
+				filter: brightness(1.08);
+			}
+		}
+		.recent-files.is-grid-view .recent-row.is-selected {
+			background: transparent;
+			border-color: transparent;
+		}
+		.recent-files.is-grid-view .recent-row.is-selected .finder-grid-meta {
+			color: #8e8e93;
+		}
+		.recent-files.is-grid-view .finder-name {
+			box-sizing: border-box;
+			width: 100%;
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 7px;
+			padding: 0;
+			overflow: visible;
+			white-space: normal;
+		}
+		.recent-files.is-grid-view .finder-toggle { display: none; }
+		.recent-files.is-grid-view .finder-check {
+			position: absolute;
+			top: 8px;
+			left: 8px;
+			z-index: 2;
+			width: 18px;
+			height: 18px;
+			border-radius: 5px;
+			background: rgba(18, 18, 21, .78);
+			border-color: rgba(255, 255, 255, .45);
+		}
+		.recent-files.is-grid-view .recent-row.is-selected .finder-check {
+			background: #0a84ff;
+			border-color: #0a84ff;
+			color: #fff;
+			box-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+		}
+		.recent-files.is-grid-view .recent-icon {
+			position: relative;
+			width: 100%;
+			height: 76px;
+			flex: 0 0 auto;
+			border-radius: 9px;
+			overflow: hidden;
+			background: rgba(255, 255, 255, .035);
+		}
+		.recent-files.is-grid-view .recent-icon svg {
+			width: 36px;
+			height: 36px;
+		}
+		.recent-files.is-grid-view .finder-thumb {
+			position: absolute;
+			inset: 0;
+			z-index: 1;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+			background: #18181b;
+		}
+		.recent-files.is-grid-view .finder-filename {
+			box-sizing: border-box;
+			width: 100%;
+			font-size: 12px;
+			font-weight: 500;
+			line-height: 1.3;
+			white-space: normal;
+			overflow-wrap: anywhere;
+			display: -webkit-box;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+			text-align: center;
+		}
+		.recent-files.is-grid-view .finder-grid-meta {
+			box-sizing: border-box;
+			display: block;
+			width: 100%;
+			margin-top: 3px;
+			padding: 0 2px;
+			font-size: 10.5px;
+			color: #8e8e93;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			text-align: center;
+		}
+		.recent-files.is-grid-view .recent-row.is-selected .finder-grid-meta {
+			color: #c8deff;
+		}
+		.recent-files.is-grid-view .finder-date,
+		.recent-files.is-grid-view .finder-size,
+		.recent-files.is-grid-view .finder-kind-label { display: none; }
+		.recent-files.is-grid-view .finder-kind {
+			display: block;
+			position: static;
+			height: 0;
+			min-height: 0;
+			padding: 0;
+			overflow: visible;
+		}
+		.recent-files.is-grid-view .finder-star {
+			position: absolute;
+			top: 8px;
+			right: 8px;
+			z-index: 2;
+			width: 22px;
+			height: 22px;
+			border-radius: 999px;
+			background: rgba(18, 18, 21, .76);
+		}
+		@media (min-width: 768px) {
+			.recent-files.is-grid-view .finder-rows {
+				grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+				gap: 16px;
+				padding: 16px;
+			}
+			.recent-files.is-grid-view .recent-icon {
+				height: 88px;
+			}
+			.recent-files.is-grid-view .recent-icon svg {
+				width: 42px;
+				height: 42px;
+			}
+		}
+		.hover-preview-pill {
+			position: fixed;
+			left: 0;
+			top: 0;
+			z-index: 25;
+			box-sizing: border-box;
+			width: min(240px, calc(100vw - 28px));
+			height: 148px;
+			padding: 5px;
+			border-radius: 999px;
+			background: rgba(38, 37, 34, .8);
+			border: 1px solid rgba(255, 255, 255, .18);
+			box-shadow:
+				inset 0 1px 0 rgba(255, 255, 255, .24),
+				0 20px 48px rgba(0, 0, 0, .68);
+			backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+			-webkit-backdrop-filter: blur(22px) saturate(185%) brightness(1.06);
+			pointer-events: none;
+			opacity: 0;
+			transform-origin: center bottom;
+			transform: translate3d(0, 10px, 0) scale(.78);
+			transition: opacity .22s ease, transform .38s cubic-bezier(.16, 1, .3, 1);
+			will-change: transform, opacity;
+		}
+		.hover-preview-pill.is-visible {
+			opacity: 1;
+			transform: translate3d(0, 0, 0) scale(1.12);
+		}
+		.hover-preview-pill[hidden] { display: none; }
+		.hover-preview-lens {
+			position: relative;
+			display: grid;
+			place-items: center;
+			width: 100%;
+			height: 100%;
+			border-radius: 999px;
+			overflow: hidden;
+			background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .09), rgba(20, 20, 22, .82) 85%);
+			color: #5e9eff;
+		}
+		.hover-preview-lens::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			border-radius: inherit;
+			background:
+				radial-gradient(ellipse at 50% 24%, rgba(255, 255, 255, .22) 0%, transparent 44%),
+				radial-gradient(ellipse at 50% 50%, transparent 54%, rgba(0, 0, 0, .38) 84%, rgba(0, 0, 0, .66) 100%);
+			box-shadow:
+				inset 0 2px 5px rgba(255, 255, 255, .26),
+				inset 0 -3px 8px rgba(0, 0, 0, .52);
+			pointer-events: none;
+		}
+		.hover-preview-lens svg {
+			width: 52px;
+			height: 52px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.7;
+			transform: scale(1.18);
+			transition: transform .42s cubic-bezier(.16, 1, .3, 1);
+		}
+		.hover-preview-pill.is-visible .hover-preview-lens svg {
+			transform: scale(1.38);
+		}
+		.hover-preview-lens.archive { color: #bf9af7; }
+		.hover-preview-lens.image { color: #64d2ff; }
+		.hover-preview-lens.doc { color: #5e9eff; }
+		.hover-preview-lens.video { color: #ffd60a; }
+		.hover-preview-lens.pdf { color: #ff6961; }
+		.hover-preview-lens img {
+			position: absolute;
+			inset: 0;
+			z-index: 1;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			background: #18181b;
+			transform: scale(1.32);
+			transition: transform .44s cubic-bezier(.16, 1, .3, 1);
+		}
+		.hover-preview-pill.is-visible .hover-preview-lens img {
+			transform: scale(1.52);
+		}
+	</style>
+</head>
+<body>
+	<main class="app-shell">
+		<header class="app-header">
+			<div class="app-brand">
+				<img class="brand-logo" src="/logo.png" alt="Telegram Cloud logo">
+				<h3 class="h5">Telegram Cloud</h5>
+			</div>
+			<div class="header-actions">
+				<div class="actions-pill" id="headerActionsPill" role="group" aria-label="Selection actions" hidden>
+					<button class="pill-btn" type="button" id="finderSelectAllBtn" aria-label="Select all" title="Select All" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="m3.5 7.5 2.5 2.5 4.5-4.5M13 8h7.5M3.5 16.5 6 19l4.5-4.5M13 17h7.5"/></svg></button>
+					<button class="pill-btn" type="button" id="finderDownloadBtn" aria-label="Download selected" title="Download" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg></button>
+					<button class="pill-btn is-danger" type="button" id="finderDeleteBtn" aria-label="Delete selected" title="Delete" hidden><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7M7.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h4.4a1.5 1.5 0 0 0 1.5-1.4L16.5 7"/></svg></button>
+				</div>
+				<div class="utility-pill" id="utilityPill" role="group" aria-label="Quick actions">
+					<button class="pill-btn" type="button" id="finderSelectBtn" aria-label="Select files" title="Select" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.2 2.4 2.4 4.8-5.2"/></svg></button>
+					<span class="pill-sep" aria-hidden="true"></span>
+					<div class="pill-search-wrap" role="search">
+						<input id="searchInput" type="search" aria-label="Search files" placeholder="Search" tabindex="-1">
+						<button class="search-clear" id="searchClear" type="button" aria-label="Clear search" hidden>x</button>
+					</div>
+					<button class="pill-btn" id="searchToggle" type="button" aria-label="Open search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></button>
+				</div>
+				<button class="profile-pill-btn" type="button" id="accountButton" aria-label="Telegram profile">
+					<img class="profile-avatar" id="accountAvatarImg" alt="" hidden>
+					<span class="profile-fallback" id="accountFallback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4.5 3.6 11.4c-1.1.4-1.1 1.1-.2 1.4l4.4 1.4 1.7 5.2c.2.6.1.8.8.8.5 0 .8-.2 1.1-.5l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-13.9c.3-1.2-.5-1.8-1.6-1.4z"/></svg></span>
+					<span class="profile-dot" id="accountDot" aria-hidden="true"></span>
+				</button>
+			</div>
+		</header>
+		<span class="sr-only" id="panelStatus" role="status" aria-live="polite"></span>
+		<input class="file-input" id="fileInput" type="file" multiple>
+		<section class="center-stage" aria-label="Drive actions">
+			<section class="recent-files" id="finderSection" aria-labelledby="recentHeading">
+				<div class="finder-pathbar">
+					<div class="finder-path-left">
+						<div class="finder-nav-group" role="group" aria-label="Folder navigation">
+							<button type="button" class="finder-back" id="finderBack" aria-label="Back" title="Back" disabled><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button>
+							<span class="finder-nav-divider" aria-hidden="true"></span>
+							<button type="button" class="finder-back" id="finderForward" aria-label="Forward" title="Forward" disabled><svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+						</div>
+						<button type="button" class="finder-disk-btn" id="finderDiskBtn" aria-label="Drive root" title="Drive root">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<defs>
+									<linearGradient id="macHdTop" x1="0" y1="0" x2="1" y2="1">
+										<stop offset="0%" stop-color="#f2f3f7"/>
+										<stop offset="55%" stop-color="#c6c9d2"/>
+										<stop offset="100%" stop-color="#969aa4"/>
+									</linearGradient>
+									<linearGradient id="macHdFront" x1="0" y1="0" x2="0" y2="1">
+										<stop offset="0%" stop-color="#6e727c"/>
+										<stop offset="100%" stop-color="#3c3f46"/>
+									</linearGradient>
+								</defs>
+								<path d="M5.4 4.8h13.2c.7 0 1.3.4 1.6 1l2 5.4c.2.5.3 1 .3 1.5V17c0 1.1-.9 2-2 2H3.5c-1.1 0-2-.9-2-2v-4.3c0-.5.1-1 .3-1.5l2-5.4c.3-.6.9-1 1.6-1z" fill="url(#macHdFront)"/>
+								<path d="M5.5 5.1h13c.5 0 1 .3 1.2.8l2 5.3c.2.5-.2 1-.7 1H3c-.5 0-.9-.5-.7-1l2-5.3c.2-.5.7-.8 1.2-.8z" fill="url(#macHdTop)"/>
+								<ellipse cx="12" cy="8.6" rx="3.4" ry="1.2" fill="none" stroke="rgba(90,94,104,.35)" stroke-width=".8"/>
+								<rect x="2.6" y="13.4" width="18.8" height="4.4" rx="1.1" fill="#2c2e33"/>
+								<rect x="4" y="15.1" width="9.5" height="1.1" rx=".55" fill="#18191d"/>
+								<circle cx="18.6" cy="15.65" r=".95" fill="#30d158"/>
+							</svg>
+						</button>
+					</div>
+					<div class="finder-crumbs" id="finderCrumbs"><h2 class="finder-crumb is-current" id="recentHeading">tCloud</h2></div>
+					<div class="finder-path-right">
+						<div class="finder-view-switch" role="group" aria-label="View layout">
+							<button type="button" class="finder-view-btn is-active" id="viewListBtn" aria-label="List view" title="List view" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+							<button type="button" class="finder-view-btn" id="viewGridBtn" aria-label="Grid view" title="Grid view" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/></svg></button>
+						</div>
+						<div class="finder-path-actions">
+							<button type="button" class="finder-icon-btn" id="newFolderBtn" aria-label="New folder" title="New folder"><svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.8l1.8 2H19.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 10.5v5m-2.5-2.5h5"/></svg></button>
+							<button type="button" class="finder-icon-btn" id="refreshFilesBtn" aria-label="Refresh files" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.5 4.5M20 20v-4.5h-4.5"/></svg></button>
+						</div>
+					</div>
+				</div>
+				<form class="finder-inline-create" id="inlineFolderForm" hidden>
+					<input type="text" id="inlineFolderInput" placeholder="New folder name..." autocomplete="off">
+					<button type="submit" class="finder-open-btn">Create</button>
+					<button type="button" class="finder-open-btn" id="inlineFolderCancel">Cancel</button>
+				</form>
+				<div class="finder-columns" role="row">
+					<button type="button" class="finder-col is-sorted" data-sort="name"><span>Name</span><svg viewBox="0 0 12 12"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg></button>
+					<button type="button" class="finder-col" data-sort="date"><span>Date Modified</span><svg viewBox="0 0 12 12"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg></button>
+					<button type="button" class="finder-col" data-sort="size"><span>Size</span><svg viewBox="0 0 12 12"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg></button>
+					<button type="button" class="finder-col" data-sort="kind"><span>Kind</span><svg viewBox="0 0 12 12"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg></button>
+				</div>
+				<div class="finder-rows" id="finderRows" role="grid" aria-labelledby="recentHeading"></div>
+				<div class="finder-statusbar">
+					<span id="finderStatusText">Select a file or folder</span>
+					<div class="finder-status-actions">
+						<button type="button" class="finder-open-btn" id="finderOpenBtn" hidden>Open</button>
+					</div>
+				</div>
+			</section>
+		</section>
+	</main>
+	<div class="tg-modal-backdrop" id="tgModalBackdrop" hidden>
+		<div class="tg-modal" role="dialog" aria-modal="true" aria-labelledby="tgModalTitle">
+			<div class="tg-modal-header">
+				<h3 id="tgModalTitle">Connect Telegram</h3>
+				<button type="button" class="tg-modal-close" id="tgModalClose" aria-label="Close">×</button>
+			</div>
+			<div id="tgAuthView">
+				<p class="tg-modal-copy">Sign in with your Telegram account to browse, upload, and stream files directly from your cloud.</p>
+				<div class="tg-field">
+					<label for="tgPhoneInput">Phone Number (with country code)</label>
+					<input id="tgPhoneInput" type="tel" placeholder="+91 98765 43210" autocomplete="tel">
+				</div>
+				<div class="tg-field" id="tgCodeField" hidden>
+					<label for="tgCodeInput">Verification Code (sent via Telegram)</label>
+					<input id="tgCodeInput" type="text" inputmode="numeric" placeholder="12345" autocomplete="one-time-code">
+				</div>
+				<div class="tg-field" id="tgPassField" hidden>
+					<label for="tgPassInput">2FA Cloud Password</label>
+					<input id="tgPassInput" type="password" placeholder="Enter your Telegram 2FA password" autocomplete="current-password">
+				</div>
+				<div class="tg-btn-row">
+					<button type="button" class="tg-btn is-primary" id="tgSendCodeBtn">Send Code</button>
+					<button type="button" class="tg-btn is-primary" id="tgVerifyBtn" hidden>Sign In</button>
+				</div>
+			</div>
+			<div id="tgConnectedView" hidden>
+				<p class="tg-modal-copy" id="tgUserSummary">Connected to Telegram.</p>
+				<div class="tg-field">
+					<label for="tgTargetSelect">Storage Destination</label>
+					<select id="tgTargetSelect"></select>
+				</div>
+				<div class="tg-btn-row">
+					<button type="button" class="tg-btn is-primary" id="tgCreateChannelBtn">New Private Channel</button>
+					<button type="button" class="tg-btn is-danger" id="tgLogoutBtn">Sign Out</button>
+				</div>
+			</div>
+			<p class="tg-msg" id="tgModalMsg" role="status" aria-live="polite"></p>
+		</div>
+	</div>
+	<div class="tg-modal-backdrop" id="driveInfoBackdrop" hidden>
+		<div class="mac-dialog" role="dialog" aria-modal="true" aria-labelledby="driveInfoTitle">
+			<div class="mac-titlebar">
+				<div class="mac-traffic-lights">
+					<button type="button" class="mac-close-box" id="driveInfoClose" aria-label="Close Drive Info"><span>×</span></button>
+				</div>
+				<span class="mac-title" id="driveInfoTitle">Drive Info</span>
+			</div>
+			<div class="mac-body">
+				<div class="mac-info-head">
+					<svg class="mac-disk-hero" viewBox="0 0 24 24" aria-hidden="true">
+						<defs>
+							<linearGradient id="macHdHeroTop" x1="0" y1="0" x2="1" y2="1">
+								<stop offset="0%" stop-color="#f7f8fb"/>
+								<stop offset="55%" stop-color="#c9ccd6"/>
+								<stop offset="100%" stop-color="#969aa6"/>
+							</linearGradient>
+							<linearGradient id="macHdHeroFront" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0%" stop-color="#767a84"/>
+								<stop offset="100%" stop-color="#3c3f46"/>
+							</linearGradient>
+						</defs>
+						<path d="M5.4 4.8h13.2c.7 0 1.3.4 1.6 1l2 5.4c.2.5.3 1 .3 1.5V17c0 1.1-.9 2-2 2H3.5c-1.1 0-2-.9-2-2v-4.3c0-.5.1-1 .3-1.5l2-5.4c.3-.6.9-1 1.6-1z" fill="url(#macHdHeroFront)"/>
+						<path d="M5.5 5.1h13c.5 0 1 .3 1.2.8l2 5.3c.2.5-.2 1-.7 1H3c-.5 0-.9-.5-.7-1l2-5.3c.2-.5.7-.8 1.2-.8z" fill="url(#macHdHeroTop)"/>
+						<ellipse cx="12" cy="8.6" rx="3.4" ry="1.2" fill="none" stroke="rgba(90,94,104,.4)" stroke-width=".8"/>
+						<rect x="2.6" y="13.4" width="18.8" height="4.4" rx="1.1" fill="#2c2e33"/>
+						<rect x="4" y="15.1" width="9.5" height="1.1" rx=".55" fill="#18191d"/>
+						<circle cx="18.6" cy="15.65" r=".95" fill="#30d158"/>
+					</svg>
+					<div>
+						<h3 class="mac-drive-title" id="driveInfoName">Telegram Cloud</h3>
+						<p class="mac-drive-sub" id="driveInfoSub">Telegram Cloud Volume · MTProto</p>
+					</div>
+				</div>
+				<div class="mac-storage-box">
+					<div class="mac-stat-grid">
+						<span class="mac-stat-label">Format:</span>
+						<span class="mac-stat-value">Telegram Cloud (MTProto)</span>
+						<span class="mac-stat-label">Capacity:</span>
+						<span class="mac-stat-value">Unlimited</span>
+						<span class="mac-stat-label">Space Left:</span>
+						<span class="mac-stat-value is-free" id="driveSpaceLeft">Unlimited</span>
+						<span class="mac-stat-label">Used:</span>
+						<span class="mac-stat-value" id="driveSpaceUsed">0 B</span>
+						<span class="mac-stat-label">Contents:</span>
+						<span class="mac-stat-value" id="driveItemCount">0 files, 0 folders</span>
+						<span class="mac-stat-label">Max File:</span>
+						<span class="mac-stat-value" id="driveMaxFile">2 GB per file (4 GB Premium)</span>
+					</div>
+					<div class="mac-bar-wrap">
+						<div class="mac-bar-track" id="driveBarTrack" aria-hidden="true"></div>
+						<div class="mac-bar-legend" id="driveBarLegend"></div>
+					</div>
+				</div>
+				<div class="mac-footer">
+					<button type="button" class="mac-btn" id="driveGoRootBtn" hidden>Go to Root</button>
+					<button type="button" class="mac-btn is-default" id="driveInfoOk">OK</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="bottom-controls">
+		<nav class="bottom-nav" aria-label="Drive navigation">
+			<span class="nav-indicator" aria-hidden="true"></span>
+			<button type="button" id="connectButton" class="active" aria-current="page"><svg viewBox="0 0 24 24"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A5.5 5.5 0 0 0 7.7 8.4 4 4 0 0 0 6.5 19z"/></svg><span>Explore</span></button>
+			<button type="button" id="uploadButton"><svg viewBox="0 0 24 24"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg><span>Favorites</span></button>
+			<button type="button" id="recentButton"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg><span>Recents</span></button>
+			<button type="button" id="navUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span>Upload</span></button>
+		</nav>
+	</div>
+	<div class="hover-preview-pill" id="hoverPreviewPill" aria-hidden="true" hidden>
+		<div class="hover-preview-lens" id="hoverPreviewLens"></div>
+	</div>
+	<script>
+		const status = document.querySelector('#panelStatus');
+		const appHeader = document.querySelector('.app-header');
+		const searchInput = document.querySelector('#searchInput');
+		const searchClear = document.querySelector('#searchClear');
+		const searchToggle = document.querySelector('#searchToggle');
+		const bottomNav = document.querySelector('.bottom-nav');
+		const navIndicator = document.querySelector('.nav-indicator');
+		const navButtons = [...document.querySelectorAll('.bottom-nav button')];
+		const utilityPill = document.querySelector('.utility-pill');
+		const headerActionsPill = document.querySelector('#headerActionsPill');
+		const accountButton = document.querySelector('#accountButton');
+
+		const setBounceScales = (el, width, height) => {
+			const w = Math.max(1, width);
+			const h = Math.max(1, height);
+			el.style.setProperty('--hx', ((w + 3) / w).toFixed(4));
+			el.style.setProperty('--hy', ((h + 3) / h).toFixed(4));
+			el.style.setProperty('--ax', ((w - 4) / w).toFixed(4));
+			el.style.setProperty('--ay', ((h - 4) / h).toFixed(4));
+			el.style.setProperty('--px', ((w + 3.5) / w).toFixed(4));
+			el.style.setProperty('--py', ((h + 3.5) / h).toFixed(4));
+		};
+
+		const glassTargets = [bottomNav, utilityPill, headerActionsPill, accountButton];
+
+		const syncNavIndicator = (animate = true) => {
+			const activeBtn = bottomNav.querySelector('button.active') || navButtons[0];
+			if (!activeBtn) return;
+			const pillW = Math.max(1, activeBtn.offsetWidth);
+			const pillH = Math.max(1, bottomNav.offsetHeight - 8);
+			if (!animate) navIndicator.style.transition = 'none';
+			navIndicator.style.width = `${pillW}px`;
+			navIndicator.style.setProperty('--ix', `${activeBtn.offsetLeft}px`);
+			navIndicator.style.setProperty('--gix', ((pillW + 19) / pillW).toFixed(4));
+			navIndicator.style.setProperty('--giy', ((pillH + 19) / pillH).toFixed(4));
+			if (!animate) {
+				void navIndicator.offsetWidth;
+				navIndicator.style.transition = '';
+			}
+		};
+
+		const syncGlassLayout = () => {
+			glassTargets.forEach((el) => {
+				const w = el.offsetWidth;
+				const h = el.offsetHeight;
+				if (w && h) setBounceScales(el, w, h);
+			});
+			syncNavIndicator(false);
+		};
+
+		const attachSpecularSheen = (el) => {
+			el.addEventListener('pointermove', (event) => {
+				const rect = el.getBoundingClientRect();
+				el.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+				el.style.setProperty('--my', `${event.clientY - rect.top}px`);
+			});
+			el.addEventListener('pointerleave', () => {
+				el.style.removeProperty('--mx');
+				el.style.removeProperty('--my');
+			});
+		};
+
+		const triggerBounce = (el) => {
+			el.classList.remove('is-bouncing');
+			void el.offsetWidth;
+			el.classList.add('is-bouncing');
+		};
+
+		glassTargets.forEach((el) => {
+			attachSpecularSheen(el);
+			el.addEventListener('animationend', (event) => {
+				if (event.target === el) el.classList.remove('is-bouncing');
+			});
+		});
+
+		syncGlassLayout();
+		if ('ResizeObserver' in window) {
+			const observer = new ResizeObserver(syncGlassLayout);
+			glassTargets.forEach((el) => observer.observe(el));
+		} else {
+			window.addEventListener('resize', syncGlassLayout);
+		}
+
+		const createTether = (el = null) => ({
+			posX: 0,
+			posY: 0,
+			targetX: 0,
+			targetY: 0,
+			w: Math.max(1, el?.offsetWidth || 100),
+			h: Math.max(1, el?.offsetHeight || 40),
+		});
+
+		const updateTetherTarget = (tether, dx, dy) => {
+			const dist = Math.hypot(dx, dy);
+			const maxPull = 2.5;
+			const pull = dist ? (maxPull * Math.tanh(dist / 36)) / dist : 0;
+			tether.targetX = dx * pull;
+			tether.targetY = dy * pull;
+		};
+
+		const stepTether = (el, tether, dt) => {
+			const follow = 1 - Math.pow(0.74, dt);
+			tether.posX += (tether.targetX - tether.posX) * follow;
+			tether.posY += (tether.targetY - tether.posY) * follow;
+
+			const w = tether.w || Math.max(1, el.offsetWidth);
+			const h = tether.h || Math.max(1, el.offsetHeight);
+			const ax = Math.abs(tether.posX);
+			const ay = Math.abs(tether.posY);
+			const stretchX = Math.min(3.5, ax * 1.1) - Math.min(1.6, ay * 0.48);
+			const stretchY = Math.min(3.5, ay * 1.1) - Math.min(1.6, ax * 0.48);
+
+			el.style.setProperty('--sx', `${tether.posX.toFixed(2)}px`);
+			el.style.setProperty('--sy', `${tether.posY.toFixed(2)}px`);
+			el.style.setProperty('--svx', (1 + stretchX / w).toFixed(4));
+			el.style.setProperty('--svy', (1 + stretchY / h).toFixed(4));
+		};
+
+		const resetTether = (el) => {
+			el.style.setProperty('--sx', '0px');
+			el.style.setProperty('--sy', '0px');
+			el.style.setProperty('--svx', '1');
+			el.style.setProperty('--svy', '1');
+		};
+
+		const attachGelTether = (el) => {
+			let drag = null;
+			let suppressClick = false;
+
+			const step = (now) => {
+				if (!drag || !drag.dragging) return;
+				const dt = Math.min(2.2, Math.max(0.4, (now - drag.frameT) / 16.667));
+				drag.frameT = now;
+				stepTether(el, drag.tether, dt);
+				drag.rafId = requestAnimationFrame(step);
+			};
+
+			el.addEventListener('pointerdown', (event) => {
+				if (event.pointerType === 'mouse' && event.button !== 0) return;
+				if (event.target.closest('input, textarea, .search-clear')) return;
+				el.style.setProperty('--ox', '50%');
+				el.style.setProperty('--oy', '50%');
+				drag = {
+					pointerId: event.pointerId,
+					startX: event.clientX,
+					startY: event.clientY,
+					tether: createTether(el),
+					frameT: performance.now(),
+					rafId: 0,
+					dragging: false,
+				};
+			});
+
+			el.addEventListener('pointermove', (event) => {
+				if (!drag || event.pointerId !== drag.pointerId) return;
+				const dx = event.clientX - drag.startX;
+				const dy = event.clientY - drag.startY;
+				if (!drag.dragging && Math.hypot(dx, dy) > 4) {
+					drag.dragging = true;
+					drag.frameT = performance.now();
+					el.classList.add('is-dragging');
+					try { el.setPointerCapture(event.pointerId); } catch {}
+					drag.rafId = requestAnimationFrame(step);
+				}
+				if (!drag.dragging) return;
+				updateTetherTarget(drag.tether, dx, dy);
+			});
+
+			const finish = (event) => {
+				if (!drag || event.pointerId !== drag.pointerId) return;
+				const { dragging, rafId } = drag;
+				if (rafId) cancelAnimationFrame(rafId);
+				drag = null;
+				if (!dragging) return;
+				suppressClick = true;
+				requestAnimationFrame(() => { suppressClick = false; });
+				el.classList.remove('is-dragging');
+				resetTether(el);
+				try {
+					if (el.hasPointerCapture(event.pointerId)) el.releasePointerCapture(event.pointerId);
+				} catch {}
+			};
+
+			el.addEventListener('pointerup', finish);
+			el.addEventListener('pointercancel', finish);
+
+			return () => {
+				if (!suppressClick) return false;
+				suppressClick = false;
+				return true;
+			};
+		};
+
+		const updateActiveNavClasses = (activeBtn) => {
+			navButtons.forEach((btn) => {
+				const isActive = btn === activeBtn;
+				btn.classList.toggle('active', isActive);
+				if (isActive) btn.setAttribute('aria-current', 'page');
+				else btn.removeAttribute('aria-current');
+			});
+		};
+
+		const closestNavButton = (centerX) => {
+			let best = navButtons[0];
+			let bestDist = Infinity;
+			for (const btn of navButtons) {
+				const dist = Math.abs(btn.offsetLeft + btn.offsetWidth / 2 - centerX);
+				if (dist < bestDist) {
+					bestDist = dist;
+					best = btn;
+				}
+			}
+			return best;
+		};
+
+		let navFisheyeTimer = 0;
+
+		const applyNavFisheye = (lensCenterX, active = true, vx = 0, centers = null, lensRadius = 34) => {
+			if (!active) {
+				navButtons.forEach((btn) => {
+					btn.style.removeProperty('--fish-x');
+					btn.style.removeProperty('--fish-y');
+				});
+				return;
+			}
+			const flow = Math.min(0.055, Math.abs(vx) * 0.0045);
+			const list = centers || navButtons.map((btn) => ({ btn, cx: btn.offsetLeft + btn.offsetWidth / 2 }));
+			for (const { btn, cx } of list) {
+				const dist = Math.abs(cx - lensCenterX);
+				if (dist >= lensRadius) {
+					btn.style.removeProperty('--fish-x');
+					btn.style.removeProperty('--fish-y');
+					continue;
+				}
+				const t = 1 - dist / lensRadius;
+				const falloff = t * t * (3 - 2 * t);
+				const base = 1 + 0.095 * falloff;
+				const sx = base * (1 + flow * falloff);
+				const sy = base * (1 - flow * 0.45 * falloff);
+				btn.style.setProperty('--fish-x', sx.toFixed(4));
+				btn.style.setProperty('--fish-y', sy.toFixed(4));
+			}
+		};
+
+		const setActiveNavTab = (button, bounce = true) => {
+			if (!button) return;
+			updateActiveNavClasses(button);
+			syncNavIndicator(true);
+			if (bounce) {
+				triggerBounce(bottomNav);
+				clearTimeout(navFisheyeTimer);
+				applyNavFisheye(button.offsetLeft + button.offsetWidth / 2, true, 0, null, Math.max(24, (navIndicator.offsetWidth || 68) * 0.5));
+				navFisheyeTimer = setTimeout(() => {
+					if (!navDrag?.dragging) applyNavFisheye(0, false);
+				}, 220);
+			}
+		};
+
+		let navDrag = null;
+		let suppressNavClick = false;
+
+		const stepNavDrag = (now) => {
+			if (!navDrag || !navDrag.dragging) return;
+			const dt = Math.min(2.2, Math.max(0.4, (now - navDrag.frameT) / 16.667));
+			navDrag.frameT = now;
+
+			const follow = 1 - Math.pow(0.72, dt);
+			const prevX = navDrag.posX;
+			navDrag.posX = Math.max(
+				navDrag.minX,
+				Math.min(navDrag.maxX, navDrag.posX + (navDrag.targetX - navDrag.posX) * follow),
+			);
+			const vx = (navDrag.posX - prevX) / dt;
+			navDrag.vx = navDrag.vx * 0.65 + vx * 0.35;
+
+			const stretch = Math.min(0.11, Math.abs(navDrag.vx) * 0.009);
+			navIndicator.style.setProperty('--ix', `${navDrag.posX.toFixed(2)}px`);
+			navIndicator.style.setProperty('--vsx', (1 + stretch).toFixed(4));
+			navIndicator.style.setProperty('--vsy', (1 - stretch * 0.52).toFixed(4));
+
+			const lensCenterX = navDrag.posX + navDrag.pillW / 2;
+			applyNavFisheye(lensCenterX, true, navDrag.vx, navDrag.centers, navDrag.lensRadius);
+			let hovered = navButtons[0];
+			let bestDist = Infinity;
+			for (const { btn, cx } of navDrag.centers) {
+				const d = Math.abs(cx - lensCenterX);
+				if (d < bestDist) {
+					bestDist = d;
+					hovered = btn;
+				}
+			}
+			if (hovered) updateActiveNavClasses(hovered);
+
+			stepTether(bottomNav, navDrag.tether, dt);
+			navDrag.rafId = requestAnimationFrame(stepNavDrag);
+		};
+
+		bottomNav.addEventListener('pointerdown', (event) => {
+			if (event.pointerType === 'mouse' && event.button !== 0) return;
+			const activeBtn = bottomNav.querySelector('button.active') || navButtons[0];
+			const pillW = Math.max(1, navIndicator.offsetWidth || activeBtn?.offsetWidth || 100);
+			const minX = 4;
+			const maxX = Math.max(minX, bottomNav.clientWidth - pillW - 4);
+			const rawX = parseFloat(getComputedStyle(navIndicator).getPropertyValue('--ix'));
+			const startPillX = Number.isFinite(rawX) ? rawX : (activeBtn?.offsetLeft ?? minX);
+			const centers = navButtons.map((btn) => ({ btn, cx: btn.offsetLeft + btn.offsetWidth / 2 }));
+			const lensRadius = Math.max(24, pillW * 0.5);
+
+			clearTimeout(navFisheyeTimer);
+			applyNavFisheye(startPillX + pillW / 2, true, 0, centers, lensRadius);
+			bottomNav.style.setProperty('--ox', '50%');
+			bottomNav.style.setProperty('--oy', '50%');
+			navDrag = {
+				pointerId: event.pointerId,
+				startX: event.clientX,
+				startY: event.clientY,
+				startPillX,
+				posX: startPillX,
+				targetX: startPillX,
+				minX,
+				maxX,
+				pillW,
+				lensRadius,
+				centers,
+				vx: 0,
+				tether: createTether(bottomNav),
+				frameT: performance.now(),
+				rafId: 0,
+				dragging: false,
+			};
+		});
+
+		bottomNav.addEventListener('pointermove', (event) => {
+			if (!navDrag || event.pointerId !== navDrag.pointerId) return;
+			const dx = event.clientX - navDrag.startX;
+			const dy = event.clientY - navDrag.startY;
+			if (!navDrag.dragging && Math.hypot(dx, dy) > 4) {
+				navDrag.dragging = true;
+				navDrag.frameT = performance.now();
+				bottomNav.classList.add('is-dragging');
+				try { bottomNav.setPointerCapture(event.pointerId); } catch {}
+				navDrag.rafId = requestAnimationFrame(stepNavDrag);
+			}
+			if (!navDrag.dragging) return;
+			navDrag.targetX = Math.max(navDrag.minX, Math.min(navDrag.maxX, navDrag.startPillX + dx));
+			updateTetherTarget(navDrag.tether, dx, dy);
+		});
+
+		const finishNavDrag = (event) => {
+			if (!navDrag || event.pointerId !== navDrag.pointerId) return;
+			const drag = navDrag;
+			if (drag.rafId) cancelAnimationFrame(drag.rafId);
+			navDrag = null;
+			applyNavFisheye(0, false);
+			if (!drag.dragging) return;
+
+			suppressNavClick = true;
+			requestAnimationFrame(() => { suppressNavClick = false; });
+			bottomNav.classList.remove('is-dragging');
+			resetTether(bottomNav);
+			navIndicator.style.setProperty('--vsx', '1');
+			navIndicator.style.setProperty('--vsy', '1');
+
+			const projectedCenter = drag.posX + drag.pillW / 2 + drag.vx * 4;
+			const targetBtn = closestNavButton(projectedCenter);
+			setActiveNavTab(targetBtn, false);
+			if (targetBtn?.id === 'connectButton' && explorerState.mode !== 'drive') {
+				setExplorerView('drive', []);
+			} else if (targetBtn?.id === 'uploadButton' && explorerState.mode !== 'favorites') {
+				setExplorerView('favorites', []);
+			} else if (targetBtn?.id === 'recentButton' && explorerState.mode !== 'recents') {
+				setExplorerView('recents', []);
+			}
+
+			try {
+				if (bottomNav.hasPointerCapture(event.pointerId)) bottomNav.releasePointerCapture(event.pointerId);
+			} catch {}
+		};
+
+		bottomNav.addEventListener('pointerup', finishNavDrag);
+		bottomNav.addEventListener('pointercancel', finishNavDrag);
+
+		const consumePillDrag = attachGelTether(utilityPill);
+		const consumeActionsDrag = attachGelTether(headerActionsPill);
+		const consumeProfileDrag = attachGelTether(accountButton);
+
+		const setSearchOpen = (isOpen, focusTarget = true) => {
+			utilityPill.classList.toggle('is-search-open', isOpen);
+			appHeader.classList.toggle('is-search-open', isOpen);
+			searchToggle.setAttribute('aria-expanded', String(isOpen));
+			searchToggle.setAttribute('aria-label', isOpen ? 'Close search' : 'Open search');
+			searchInput.tabIndex = isOpen ? 0 : -1;
+			syncGlassLayout();
+			if (isOpen) {
+				triggerBounce(utilityPill);
+				if (focusTarget) requestAnimationFrame(() => searchInput.focus());
+			} else {
+				if (searchInput.value || explorerState.query) {
+					searchInput.value = '';
+					searchClear.hidden = true;
+					explorerState.query = '';
+					renderExplorer();
+				}
+				if (focusTarget) searchToggle.focus();
+			}
+		};
+
+		const connectBtn = document.querySelector('#connectButton');
+		const favoritesBtn = document.querySelector('#uploadButton');
+		const recentBtn = document.querySelector('#recentButton');
+		const fileInput = document.querySelector('#fileInput');
+		const finderRows = document.querySelector('#finderRows');
+		const hoverPreviewPill = document.querySelector('#hoverPreviewPill');
+		const hoverPreviewLens = document.querySelector('#hoverPreviewLens');
+		const finderCrumbs = document.querySelector('#finderCrumbs');
+		const finderBack = document.querySelector('#finderBack');
+		const finderForward = document.querySelector('#finderForward');
+		const finderDiskBtn = document.querySelector('#finderDiskBtn');
+		const driveInfoBackdrop = document.querySelector('#driveInfoBackdrop');
+		const driveInfoClose = document.querySelector('#driveInfoClose');
+		const driveInfoOk = document.querySelector('#driveInfoOk');
+		const driveGoRootBtn = document.querySelector('#driveGoRootBtn');
+		const driveInfoName = document.querySelector('#driveInfoName');
+		const driveInfoSub = document.querySelector('#driveInfoSub');
+		const driveSpaceLeft = document.querySelector('#driveSpaceLeft');
+		const driveSpaceUsed = document.querySelector('#driveSpaceUsed');
+		const driveItemCount = document.querySelector('#driveItemCount');
+		const driveBarTrack = document.querySelector('#driveBarTrack');
+		const driveBarLegend = document.querySelector('#driveBarLegend');
+		const finderStatusText = document.querySelector('#finderStatusText');
+		const finderOpenBtn = document.querySelector('#finderOpenBtn');
+		const finderDownloadBtn = document.querySelector('#finderDownloadBtn');
+		const finderDeleteBtn = document.querySelector('#finderDeleteBtn');
+		const finderSection = document.querySelector('#finderSection');
+		const finderSelectBtn = document.querySelector('#finderSelectBtn');
+		const finderSelectAllBtn = document.querySelector('#finderSelectAllBtn');
+		const viewListBtn = document.querySelector('#viewListBtn');
+		const viewGridBtn = document.querySelector('#viewGridBtn');
+		const newFolderBtn = document.querySelector('#newFolderBtn');
+		const refreshFilesBtn = document.querySelector('#refreshFilesBtn');
+		const inlineFolderForm = document.querySelector('#inlineFolderForm');
+		const inlineFolderInput = document.querySelector('#inlineFolderInput');
+		const inlineFolderCancel = document.querySelector('#inlineFolderCancel');
+		const accountAvatarImg = document.querySelector('#accountAvatarImg');
+		const accountFallback = document.querySelector('#accountFallback');
+		const accountDot = document.querySelector('#accountDot');
+		const tgModalBackdrop = document.querySelector('#tgModalBackdrop');
+		const tgModalTitle = document.querySelector('#tgModalTitle');
+		const tgModalClose = document.querySelector('#tgModalClose');
+		const tgAuthView = document.querySelector('#tgAuthView');
+		const tgConnectedView = document.querySelector('#tgConnectedView');
+		const tgPhoneInput = document.querySelector('#tgPhoneInput');
+		const tgCodeField = document.querySelector('#tgCodeField');
+		const tgCodeInput = document.querySelector('#tgCodeInput');
+		const tgPassField = document.querySelector('#tgPassField');
+		const tgPassInput = document.querySelector('#tgPassInput');
+		const tgSendCodeBtn = document.querySelector('#tgSendCodeBtn');
+		const tgVerifyBtn = document.querySelector('#tgVerifyBtn');
+		const tgUserSummary = document.querySelector('#tgUserSummary');
+		const tgTargetSelect = document.querySelector('#tgTargetSelect');
+		const tgCreateChannelBtn = document.querySelector('#tgCreateChannelBtn');
+		const tgLogoutBtn = document.querySelector('#tgLogoutBtn');
+		const tgModalMsg = document.querySelector('#tgModalMsg');
+		const finderColButtons = [...document.querySelectorAll('.finder-col[data-sort]')];
+
+		let driveRoot = [];
+		const tgState = {
+			authorized: false,
+			loading: true,
+			user: null,
+			target: 'me',
+			targets: [],
+		};
+
+		const explorerState = {
+			mode: 'drive',
+			pathIds: [],
+			navHistory: [{ mode: 'drive', pathIds: [] }],
+			navIndex: 0,
+			expandedIds: new Set(),
+			selectedIds: new Set(),
+			selectionAnchorId: null,
+			visibleIds: [],
+			selectMode: false,
+			viewMode: localStorage.getItem('tdrive_view_mode') === 'grid' ? 'grid' : 'list',
+			sortBy: 'name',
+			sortDir: 'asc',
+			query: '',
+		};
+
+		const iconMarkup = {
+			folder: '<svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.8l1.8 2H19.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+			pdf: '<svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6m-6 4h6"/></svg>',
+			archive: '<svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM3 3h18v2H3zM10 9h4m-4 3h4m-4 3h4"/></svg>',
+			image: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>',
+			video: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2.5v9L18 14z"/></svg>',
+			audio: '<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+			doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h6M9 15h4"/></svg>',
+		};
+
+		const apiRequest = async (url, options = {}) => {
+			const response = await fetch(url, options);
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+			return data;
+		};
+
+		const rebuildDriveTree = (folders = [], files = []) => {
+			const folderMap = new Map();
+			folders.forEach((f) => {
+				folderMap.set(f.id, {
+					id: f.id,
+					name: f.name,
+					type: 'folder',
+					kind: 'Folder',
+					date: f.date || 'Today',
+					recency: -(f.timestamp || 0),
+					favorite: Boolean(f.favorite),
+					parent: f.parent || null,
+					children: [],
+				});
+			});
+
+			const roots = [];
+			folderMap.forEach((folder) => {
+				if (folder.parent && folderMap.has(folder.parent)) {
+					folderMap.get(folder.parent).children.push(folder);
+				} else {
+					roots.push(folder);
+				}
+			});
+
+			files.forEach((file) => {
+				const node = { ...file };
+				if (file.folder && folderMap.has(file.folder)) {
+					folderMap.get(file.folder).children.push(node);
+				} else {
+					roots.push(node);
+				}
+			});
+
+			driveRoot = roots;
+		};
+
+		const findFolderChain = (ids) => {
+			const chain = [];
+			let list = driveRoot;
+			for (const id of ids) {
+				const found = list.find((item) => item.id === id && item.type === 'folder');
+				if (!found) break;
+				chain.push(found);
+				list = found.children || [];
+			}
+			return chain;
+		};
+
+		const findItemById = (id, list = driveRoot) => {
+			for (const item of list) {
+				if (item.id === id) return item;
+				if (item.children) {
+					const nested = findItemById(id, item.children);
+					if (nested) return nested;
+				}
+			}
+			return null;
+		};
+
+		const flattenItems = (list = driveRoot, out = []) => {
+			for (const item of list) {
+				out.push(item);
+				if (item.children) flattenItems(item.children, out);
+			}
+			return out;
+		};
+
+		const sortItems = (items) => {
+			const dir = explorerState.sortDir === 'asc' ? 1 : -1;
+			return [...items].sort((a, b) => {
+				if (explorerState.mode === 'recents' && explorerState.sortBy === 'date') {
+					return (a.recency - b.recency) * dir || a.name.localeCompare(b.name);
+				}
+				if (explorerState.sortBy === 'name') {
+					if (explorerState.mode === 'drive' && !explorerState.query) {
+						if (a.type === 'folder' && b.type !== 'folder') return -1;
+						if (a.type !== 'folder' && b.type === 'folder') return 1;
+					}
+					return a.name.localeCompare(b.name) * dir;
+				}
+				if (explorerState.sortBy === 'date') {
+					return (a.recency - b.recency) * dir || a.name.localeCompare(b.name);
+				}
+				if (explorerState.sortBy === 'size') {
+					return ((a.sizeBytes || 0) - (b.sizeBytes || 0)) * dir || a.name.localeCompare(b.name);
+				}
+				return a.kind.localeCompare(b.kind) * dir || a.name.localeCompare(b.name);
+			});
+		};
+
+		const buildVisibleRows = () => {
+			const q = explorerState.query.trim().toLowerCase();
+			if (q) {
+				return sortItems(flattenItems().filter((item) => (
+					item.name.toLowerCase().includes(q) || item.kind.toLowerCase().includes(q)
+				))).map((item) => ({ item, depth: 0 }));
+			}
+			if (explorerState.mode === 'favorites') {
+				return sortItems(flattenItems().filter((item) => item.favorite)).map((item) => ({ item, depth: 0 }));
+			}
+			if (explorerState.mode === 'recents') {
+				return sortItems(flattenItems().filter((item) => item.type !== 'folder')).map((item) => ({ item, depth: 0 }));
+			}
+			const chain = findFolderChain(explorerState.pathIds);
+			const baseList = chain.length ? (chain[chain.length - 1].children || []) : driveRoot;
+			const rows = [];
+			const appendTree = (list, depth) => {
+				for (const item of sortItems(list)) {
+					rows.push({ item, depth });
+					if (item.type === 'folder' && explorerState.expandedIds.has(item.id) && item.children?.length) {
+						appendTree(item.children, depth + 1);
+					}
+				}
+			};
+			appendTree(baseList, 0);
+			return rows;
+		};
+
+		const formatSizeBytes = (bytes) => {
+			if (bytes < 1024) return `${bytes} B`;
+			if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+			return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+		};
+
+		const inferFileMeta = (fileName) => {
+			const ext = fileName.split('.').pop()?.toLowerCase() || '';
+			if (ext === 'pdf') return { type: 'pdf', kind: 'PDF document' };
+			if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return { type: 'archive', kind: 'Archive' };
+			if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'heic'].includes(ext)) return { type: 'image', kind: 'Image' };
+			if (['mp4', 'mov', 'mkv', 'webm'].includes(ext)) return { type: 'video', kind: 'Movie' };
+			return { type: 'doc', kind: 'Document' };
+		};
+
+		const getRootDisplayLabel = () => {
+			if (!tgState.authorized) return 'tCloud';
+			const displayName = tgState.user?.name || (tgState.user?.username ? `@${tgState.user.username}` : 'Telegram');
+			const targetObj = tgState.targets.find((t) => t.id === tgState.target);
+			const targetLabel = targetObj ? targetObj.title : (tgState.target === 'me' ? 'Saved Messages' : tgState.target);
+			return `${displayName} | ${targetLabel}`;
+		};
+
+		const renderPathbar = (visibleCount) => {
+			const q = explorerState.query.trim();
+			const chain = findFolderChain(explorerState.pathIds);
+			const crumbs = [];
+
+			crumbs.push({ label: getRootDisplayLabel(), action: () => setExplorerView('drive', []) });
+			if (q) {
+				crumbs.push({ label: `Search: "${q}"` });
+			} else if (explorerState.mode === 'favorites') {
+				crumbs.push({ label: 'Favorites' });
+			} else if (explorerState.mode === 'recents') {
+				crumbs.push({ label: 'Recents' });
+			} else {
+				chain.forEach((folder, index) => {
+					crumbs.push({
+						label: folder.name,
+						action: () => setExplorerView('drive', chain.slice(0, index + 1).map((f) => f.id)),
+					});
+				});
+			}
+
+			finderCrumbs.replaceChildren();
+			crumbs.forEach((crumb, idx) => {
+				if (idx > 0) {
+					const sep = document.createElement('span');
+					sep.className = 'finder-sep';
+					sep.setAttribute('aria-hidden', 'true');
+					sep.textContent = '>';
+					finderCrumbs.appendChild(sep);
+				}
+				const isLast = idx === crumbs.length - 1;
+				const el = document.createElement(isLast ? 'h2' : 'button');
+				if (!isLast) {
+					el.type = 'button';
+					el.addEventListener('click', crumb.action);
+				} else {
+					el.id = 'recentHeading';
+				}
+				el.className = `finder-crumb${isLast ? ' is-current' : ''}`;
+				el.textContent = crumb.label;
+				finderCrumbs.appendChild(el);
+			});
+
+			const canGoBack = Boolean(q || explorerState.navIndex > 0 || explorerState.pathIds.length > 0 || explorerState.mode !== 'drive');
+			const canGoForward = !q && explorerState.navIndex < explorerState.navHistory.length - 1;
+			finderBack.disabled = !canGoBack;
+			finderForward.disabled = !canGoForward;
+		};
+
+		const getSelectedItems = () => [...explorerState.selectedIds]
+			.map((id) => findItemById(id))
+			.filter(Boolean);
+
+		const formatBytesLabel = (bytes) => {
+			if (!bytes) return '0 B';
+			if (bytes < 1024) return `${bytes} B`;
+			if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+			if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+			return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+		};
+
+		const syncHeaderActionsPill = () => {
+			const nextActionsHidden = finderSelectAllBtn.hidden && finderDownloadBtn.hidden && finderDeleteBtn.hidden;
+			const pillVisibilityChanged = headerActionsPill.hidden !== nextActionsHidden;
+			headerActionsPill.hidden = nextActionsHidden;
+			if (pillVisibilityChanged || !nextActionsHidden) syncGlassLayout();
+		};
+
+		const renderStatusbar = (visibleCount) => {
+			const selectedItems = getSelectedItems();
+			const countText = `${visibleCount} ${visibleCount === 1 ? 'item' : 'items'}`;
+			if (!tgState.authorized) {
+				finderStatusText.textContent = tgState.loading ? 'Connecting to Telegram...' : 'Telegram account not connected';
+				finderOpenBtn.hidden = true;
+				finderDownloadBtn.hidden = true;
+				finderDeleteBtn.hidden = true;
+				syncHeaderActionsPill();
+				return;
+			}
+			if (selectedItems.length === 1) {
+				const selected = selectedItems[0];
+				const sizeText = selected.size || formatBytesLabel(selected.sizeBytes || 0);
+				finderStatusText.textContent = `${countText} | ${sizeText}`;
+				finderOpenBtn.hidden = selected.type !== 'folder';
+				finderDownloadBtn.hidden = selected.type === 'folder' || !selected.msgId;
+				finderDownloadBtn.title = 'Download';
+				finderDownloadBtn.setAttribute('aria-label', `Download ${selected.name}`);
+				finderDeleteBtn.hidden = false;
+				finderDeleteBtn.title = 'Delete';
+				finderDeleteBtn.setAttribute('aria-label', `Delete ${selected.name}`);
+			} else if (selectedItems.length > 1) {
+				const files = selectedItems.filter((item) => item.type !== 'folder' && item.msgId);
+				const totalBytes = files.reduce((sum, item) => sum + (item.sizeBytes || 0), 0);
+				finderStatusText.textContent = `${countText} | ${formatBytesLabel(totalBytes)} (${selectedItems.length} selected)`;
+				finderOpenBtn.hidden = true;
+				finderDownloadBtn.hidden = files.length === 0;
+				const dlLabel = files.length > 1 ? `Download (${files.length})` : 'Download';
+				finderDownloadBtn.title = dlLabel;
+				finderDownloadBtn.setAttribute('aria-label', dlLabel);
+				finderDeleteBtn.hidden = false;
+				const delLabel = `Delete (${selectedItems.length})`;
+				finderDeleteBtn.title = delLabel;
+				finderDeleteBtn.setAttribute('aria-label', delLabel);
+			} else {
+				finderStatusText.textContent = `${countText} | 0 B`;
+				finderOpenBtn.hidden = true;
+				finderDownloadBtn.hidden = true;
+				finderDeleteBtn.hidden = true;
+			}
+			syncHeaderActionsPill();
+		};
+
+		const renderExplorer = () => {
+			const prevScrollTop = finderRows.scrollTop;
+			const rows = buildVisibleRows();
+			explorerState.visibleIds = rows.map(({ item }) => item.id);
+			const visibleSet = new Set(explorerState.visibleIds);
+			for (const id of explorerState.selectedIds) {
+				if (!visibleSet.has(id)) explorerState.selectedIds.delete(id);
+			}
+			if (explorerState.selectionAnchorId && !visibleSet.has(explorerState.selectionAnchorId)) {
+				explorerState.selectionAnchorId = null;
+			}
+
+			if (!explorerState.query.trim()) {
+				const activeTab = explorerState.mode === 'favorites'
+					? favoritesBtn
+					: explorerState.mode === 'recents'
+						? recentBtn
+						: connectBtn;
+				if (activeTab && !activeTab.classList.contains('active')) {
+					updateActiveNavClasses(activeTab);
+					syncNavIndicator(true);
+				}
+			}
+			newFolderBtn.hidden = !tgState.authorized;
+			const isGridView = explorerState.viewMode === 'grid';
+			finderSection.classList.toggle('is-grid-view', isGridView);
+			viewListBtn.classList.toggle('is-active', !isGridView);
+			viewListBtn.setAttribute('aria-pressed', String(!isGridView));
+			viewGridBtn.classList.toggle('is-active', isGridView);
+			viewGridBtn.setAttribute('aria-pressed', String(isGridView));
+			finderSection.classList.toggle('is-select-mode', explorerState.selectMode);
+			const nextSelectHidden = !tgState.authorized || !rows.length;
+			const selectVisibilityChanged = finderSelectBtn.hidden !== nextSelectHidden;
+			finderSelectBtn.hidden = nextSelectHidden;
+			finderSelectBtn.setAttribute('aria-pressed', String(explorerState.selectMode));
+			finderSelectBtn.setAttribute('aria-label', explorerState.selectMode ? 'Done selecting' : 'Select files');
+			if (selectVisibilityChanged) syncGlassLayout();
+			finderSelectAllBtn.hidden = !explorerState.selectMode || nextSelectHidden;
+			const allSelected = Boolean(rows.length && explorerState.selectedIds.size === rows.length);
+			finderSelectAllBtn.setAttribute('aria-pressed', String(allSelected));
+			finderSelectAllBtn.title = allSelected ? 'Clear All' : 'Select All';
+			finderSelectAllBtn.setAttribute('aria-label', allSelected ? 'Clear all selected' : 'Select all');
+
+			finderColButtons.forEach((col) => {
+				const isSorted = col.dataset.sort === explorerState.sortBy;
+				col.classList.toggle('is-sorted', isSorted);
+				col.classList.toggle('is-desc', isSorted && explorerState.sortDir === 'desc');
+			});
+
+			renderPathbar(rows.length);
+			finderRows.replaceChildren();
+
+			if (!tgState.authorized) {
+				const empty = document.createElement('div');
+				empty.className = 'finder-empty-state';
+				const box = document.createElement('div');
+				const copy = document.createElement('div');
+				copy.textContent = tgState.loading
+					? 'Loading Telegram session...'
+					: 'Connect your Telegram account to browse, upload, and stream files.';
+				box.appendChild(copy);
+				if (!tgState.loading) {
+					const btn = document.createElement('button');
+					btn.type = 'button';
+					btn.className = 'finder-connect-cta';
+					btn.textContent = 'Connect Telegram';
+					btn.addEventListener('click', () => openTgModal());
+					box.appendChild(btn);
+				}
+				empty.appendChild(box);
+				finderRows.appendChild(empty);
+				renderStatusbar(0);
+				return;
+			}
+
+			if (!rows.length) {
+				const empty = document.createElement('div');
+				empty.className = 'finder-empty-state';
+				empty.textContent = explorerState.query.trim()
+					? 'No matching files or folders.'
+					: explorerState.mode === 'favorites'
+						? 'No starred items yet. Tap the star icon on any item to add it here.'
+						: 'No files here yet. Drop files or press Upload to store in Telegram.';
+				finderRows.appendChild(empty);
+				renderStatusbar(0);
+				return;
+			}
+
+			rows.forEach(({ item, depth }) => {
+				const isSelected = explorerState.selectedIds.has(item.id);
+				const row = document.createElement('div');
+				row.className = `recent-row${isSelected ? ' is-selected' : ''}`;
+				row.tabIndex = 0;
+				row.dataset.id = item.id;
+				row.setAttribute('role', 'row');
+				row.setAttribute('aria-selected', String(isSelected));
+
+				const nameCell = document.createElement('span');
+				nameCell.className = 'finder-cell finder-name';
+				nameCell.style.setProperty('--depth', String(depth));
+
+				const checkBtn = document.createElement('button');
+				checkBtn.type = 'button';
+				checkBtn.className = 'finder-check';
+				checkBtn.setAttribute('aria-label', `${isSelected ? 'Deselect' : 'Select'} ${item.name}`);
+				checkBtn.setAttribute('aria-pressed', String(isSelected));
+				checkBtn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.4 4.8 9l5-5.6"/></svg>';
+
+				const toggleBtn = document.createElement('button');
+				toggleBtn.type = 'button';
+				const isTreeFolder = item.type === 'folder' && explorerState.mode === 'drive' && !explorerState.query.trim();
+				toggleBtn.className = `finder-toggle${isTreeFolder ? '' : ' is-blank'}${explorerState.expandedIds.has(item.id) ? ' is-expanded' : ''}`;
+				toggleBtn.setAttribute('aria-label', `Toggle ${item.name}`);
+				toggleBtn.tabIndex = isTreeFolder ? 0 : -1;
+				toggleBtn.innerHTML = '<svg class="finder-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></svg>';
+
+				const iconSpan = document.createElement('span');
+				iconSpan.className = `recent-icon${item.type !== 'pdf' ? ` ${item.type}` : ''}`;
+				iconSpan.setAttribute('aria-hidden', 'true');
+				iconSpan.innerHTML = iconMarkup[item.type] || iconMarkup.doc;
+				if (isGridView && item.hasThumb && item.msgId) {
+					const thumbImg = document.createElement('img');
+					thumbImg.className = 'finder-thumb';
+					thumbImg.alt = '';
+					thumbImg.loading = 'lazy';
+					thumbImg.decoding = 'async';
+					thumbImg.src = `/api/thumb/${item.msgId}`;
+					thumbImg.addEventListener('error', () => thumbImg.remove(), { once: true });
+					iconSpan.appendChild(thumbImg);
+				}
+
+				const fileSpan = document.createElement('span');
+				fileSpan.className = 'finder-filename';
+				fileSpan.textContent = item.name;
+				nameCell.append(checkBtn, toggleBtn, iconSpan, fileSpan);
+
+				const gridMeta = document.createElement('span');
+				gridMeta.className = 'finder-grid-meta';
+				gridMeta.textContent = item.type === 'folder'
+					? (item.date || item.kind)
+					: (item.size ? `${item.size}${item.date ? ` · ${item.date}` : ''}` : item.kind);
+
+				const dateCell = document.createElement('span');
+				dateCell.className = 'finder-cell finder-date';
+				dateCell.textContent = item.date;
+
+				const sizeCell = document.createElement('span');
+				sizeCell.className = 'finder-cell finder-size';
+				sizeCell.textContent = item.type === 'folder' ? '--' : (item.size || '--');
+
+				const kindCell = document.createElement('span');
+				kindCell.className = 'finder-cell finder-kind';
+				const kindLabel = document.createElement('span');
+				kindLabel.className = 'finder-kind-label';
+				kindLabel.textContent = item.kind;
+
+				const starBtn = document.createElement('button');
+				starBtn.type = 'button';
+				starBtn.className = `finder-star${item.favorite ? ' is-starred' : ''}`;
+				starBtn.setAttribute('aria-label', `${item.favorite ? 'Remove from' : 'Add to'} Favorites: ${item.name}`);
+				starBtn.setAttribute('aria-pressed', String(Boolean(item.favorite)));
+				starBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg>';
+
+				kindCell.append(kindLabel, starBtn);
+				row.append(nameCell, gridMeta, dateCell, sizeCell, kindCell);
+				finderRows.appendChild(row);
+			});
+
+			renderStatusbar(rows.length);
+			finderRows.scrollTop = prevScrollTop;
+		};
+
+		const sameNavEntry = (a, b) => a && b
+			&& a.mode === b.mode
+			&& a.pathIds.length === b.pathIds.length
+			&& a.pathIds.every((id, idx) => id === b.pathIds[idx]);
+
+		const recordNavState = (mode, pathIds) => {
+			const nextEntry = { mode, pathIds: [...pathIds] };
+			const cur = explorerState.navHistory[explorerState.navIndex];
+			if (sameNavEntry(cur, nextEntry)) return;
+			explorerState.navHistory = explorerState.navHistory.slice(0, explorerState.navIndex + 1);
+			explorerState.navHistory.push(nextEntry);
+			explorerState.navIndex = explorerState.navHistory.length - 1;
+		};
+
+		const setExplorerView = (mode, pathIds = explorerState.pathIds, { recordHistory = true } = {}) => {
+			if (recordHistory) recordNavState(mode, pathIds);
+			explorerState.mode = mode;
+			explorerState.pathIds = [...pathIds];
+			explorerState.query = '';
+			if (searchInput.value) {
+				searchInput.value = '';
+				searchClear.hidden = true;
+			}
+			if (utilityPill.classList.contains('is-search-open')) {
+				utilityPill.classList.remove('is-search-open');
+				appHeader.classList.remove('is-search-open');
+				searchToggle.setAttribute('aria-expanded', 'false');
+				searchToggle.setAttribute('aria-label', 'Open search');
+				searchInput.tabIndex = -1;
+			}
+			if (mode === 'recents') {
+				explorerState.sortBy = 'date';
+				explorerState.sortDir = 'asc';
+			} else if (explorerState.sortBy === 'date' && mode === 'drive') {
+				explorerState.sortBy = 'name';
+				explorerState.sortDir = 'asc';
+			}
+			renderExplorer();
+		};
+
+		const clearSelection = () => {
+			explorerState.selectedIds.clear();
+			explorerState.selectionAnchorId = null;
+		};
+
+		const applyRowSelection = (id, { ctrl = false, shift = false, toggleOnly = false } = {}) => {
+			const visible = explorerState.visibleIds;
+			const clickedIdx = visible.indexOf(id);
+			if (clickedIdx === -1) return;
+
+			if (shift && explorerState.selectionAnchorId && visible.includes(explorerState.selectionAnchorId)) {
+				const anchorIdx = visible.indexOf(explorerState.selectionAnchorId);
+				const [start, end] = anchorIdx <= clickedIdx ? [anchorIdx, clickedIdx] : [clickedIdx, anchorIdx];
+				if (!ctrl) explorerState.selectedIds.clear();
+				for (let i = start; i <= end; i += 1) {
+					explorerState.selectedIds.add(visible[i]);
+				}
+			} else if (ctrl || toggleOnly) {
+				if (explorerState.selectedIds.has(id)) {
+					explorerState.selectedIds.delete(id);
+				} else {
+					explorerState.selectedIds.add(id);
+				}
+				explorerState.selectionAnchorId = id;
+			} else {
+				explorerState.selectedIds.clear();
+				explorerState.selectedIds.add(id);
+				explorerState.selectionAnchorId = id;
+			}
+			renderExplorer();
+		};
+
+		const openFolderById = (folderId) => {
+			const folder = findItemById(folderId);
+			if (!folder || folder.type !== 'folder') return;
+			const buildPathTo = (targetId, list = driveRoot, acc = []) => {
+				for (const item of list) {
+					if (item.id === targetId) return [...acc, item.id];
+					if (item.children) {
+						const nested = buildPathTo(targetId, item.children, [...acc, item.id]);
+						if (nested) return nested;
+					}
+				}
+				return null;
+			};
+			const nextPath = buildPathTo(folderId);
+			if (nextPath) {
+				clearSelection();
+				setExplorerView('drive', nextPath);
+				status.textContent = `Opened ${folder.name}.`;
+			}
+		};
+
+		finderBack.addEventListener('click', () => {
+			if (explorerState.query.trim()) {
+				setSearchOpen(false, false);
+				return;
+			}
+			if (explorerState.navIndex > 0) {
+				explorerState.navIndex -= 1;
+				const prev = explorerState.navHistory[explorerState.navIndex];
+				clearSelection();
+				setExplorerView(prev.mode, prev.pathIds, { recordHistory: false });
+				return;
+			}
+			if (explorerState.mode !== 'drive') {
+				setExplorerView('drive', []);
+				return;
+			}
+			if (explorerState.pathIds.length) {
+				setExplorerView('drive', explorerState.pathIds.slice(0, -1));
+			}
+		});
+
+		finderForward.addEventListener('click', () => {
+			if (explorerState.navIndex >= explorerState.navHistory.length - 1) return;
+			explorerState.navIndex += 1;
+			const next = explorerState.navHistory[explorerState.navIndex];
+			clearSelection();
+			setExplorerView(next.mode, next.pathIds, { recordHistory: false });
+		});
+
+		const closeDriveInfo = () => {
+			driveInfoBackdrop.hidden = true;
+		};
+
+		const openDriveInfo = () => {
+			const allItems = flattenItems();
+			let fileCount = 0;
+			let folderCount = 0;
+			let usedBytes = 0;
+			const catTotals = { video: 0, image: 0, archive: 0, doc: 0 };
+
+			allItems.forEach((item) => {
+				if (item.type === 'folder') {
+					folderCount += 1;
+					return;
+				}
+				fileCount += 1;
+				const sz = Number(item.sizeBytes || 0);
+				usedBytes += sz;
+				if (item.type === 'video') catTotals.video += sz;
+				else if (item.type === 'image') catTotals.image += sz;
+				else if (item.type === 'archive') catTotals.archive += sz;
+				else catTotals.doc += sz;
+			});
+
+			driveInfoName.textContent = tgState.authorized ? getRootDisplayLabel() : 'Telegram Cloud';
+			driveInfoSub.textContent = tgState.authorized
+				? 'Telegram Cloud Volume · Connected'
+				: (tgState.loading ? 'Connecting to Telegram session...' : 'Not connected — sign in to view your Telegram drive');
+			driveSpaceLeft.textContent = 'Unlimited (Telegram Cloud)';
+			driveSpaceUsed.textContent = formatBytesLabel(usedBytes);
+			driveItemCount.textContent = `${fileCount} ${fileCount === 1 ? 'file' : 'files'}, ${folderCount} ${folderCount === 1 ? 'folder' : 'folders'}`;
+
+			driveBarTrack.replaceChildren();
+			driveBarLegend.replaceChildren();
+
+			const categories = [
+				{ key: 'video', label: 'Movies', color: '#e69500', bytes: catTotals.video },
+				{ key: 'image', label: 'Images', color: '#1b9af5', bytes: catTotals.image },
+				{ key: 'archive', label: 'Archives', color: '#8b5cf6', bytes: catTotals.archive },
+				{ key: 'doc', label: 'Docs', color: '#3b82f6', bytes: catTotals.doc },
+			].filter((c) => c.bytes > 0);
+
+			if (usedBytes > 0) {
+				// Cap visible used gauge at 35% of the track so Unlimited remaining space stays clearly dominant.
+				const usedTrackPct = Math.min(35, Math.max(8, Math.log10(usedBytes / (1024 * 1024) + 1) * 7));
+				categories.forEach((cat) => {
+					const seg = document.createElement('span');
+					seg.className = 'mac-bar-seg';
+					seg.style.width = `${((cat.bytes / usedBytes) * usedTrackPct).toFixed(2)}%`;
+					seg.style.background = cat.color;
+					driveBarTrack.appendChild(seg);
+
+					const leg = document.createElement('span');
+					leg.className = 'mac-leg-item';
+					leg.innerHTML = `<span class="mac-leg-dot" style="background:${cat.color}"></span><span>${cat.label}: ${formatBytesLabel(cat.bytes)}</span>`;
+					driveBarLegend.appendChild(leg);
+				});
+			}
+
+			const freeLeg = document.createElement('span');
+			freeLeg.className = 'mac-leg-item';
+			freeLeg.innerHTML = '<span class="mac-leg-dot" style="background:#48484e"></span><span>Free: Unlimited</span>';
+			driveBarLegend.appendChild(freeLeg);
+
+			const isAwayFromRoot = Boolean(explorerState.query.trim() || explorerState.mode !== 'drive' || explorerState.pathIds.length > 0);
+			driveGoRootBtn.hidden = !isAwayFromRoot;
+			driveInfoBackdrop.hidden = false;
+			driveInfoOk.focus();
+		};
+
+		finderDiskBtn.addEventListener('click', openDriveInfo);
+		driveInfoClose.addEventListener('click', closeDriveInfo);
+		driveInfoOk.addEventListener('click', closeDriveInfo);
+		driveInfoBackdrop.addEventListener('click', (event) => {
+			if (event.target === driveInfoBackdrop) closeDriveInfo();
+		});
+		driveGoRootBtn.addEventListener('click', () => {
+			closeDriveInfo();
+			clearSelection();
+			setExplorerView('drive', []);
+			status.textContent = 'At root drive.';
+		});
+
+		finderColButtons.forEach((col) => {
+			col.addEventListener('click', () => {
+				const sortKey = col.dataset.sort;
+				if (explorerState.sortBy === sortKey) {
+					explorerState.sortDir = explorerState.sortDir === 'asc' ? 'desc' : 'asc';
+				} else {
+					explorerState.sortBy = sortKey;
+					explorerState.sortDir = 'asc';
+				}
+				renderExplorer();
+			});
+		});
+
+		const setViewMode = (mode) => {
+			const nextMode = mode === 'grid' ? 'grid' : 'list';
+			if (explorerState.viewMode === nextMode) return;
+			explorerState.viewMode = nextMode;
+			localStorage.setItem('tdrive_view_mode', nextMode);
+			renderExplorer();
+		};
+		viewListBtn.addEventListener('click', () => setViewMode('list'));
+		viewGridBtn.addEventListener('click', () => setViewMode('grid'));
+
+		finderRows.addEventListener('click', (event) => {
+			const toggleBtn = event.target.closest('.finder-toggle');
+			if (toggleBtn && !toggleBtn.classList.contains('is-blank')) {
+				const row = toggleBtn.closest('.recent-row');
+				const id = row?.dataset.id;
+				if (id) {
+					if (explorerState.expandedIds.has(id)) explorerState.expandedIds.delete(id);
+					else explorerState.expandedIds.add(id);
+					renderExplorer();
+				}
+				return;
+			}
+
+			const starBtn = event.target.closest('.finder-star');
+			if (starBtn) {
+				const row = starBtn.closest('.recent-row');
+				const item = row?.dataset.id ? findItemById(row.dataset.id) : null;
+				if (item) {
+					const nextFav = !item.favorite;
+					item.favorite = nextFav;
+					renderExplorer();
+					apiRequest(`/api/items/${encodeURIComponent(item.id)}`, {
+						method: 'PATCH',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ favorite: nextFav }),
+					}).catch((err) => {
+						item.favorite = !nextFav;
+						renderExplorer();
+						finderStatusText.textContent = err.message;
+					});
+					status.textContent = nextFav ? `Added ${item.name} to Favorites.` : `Removed ${item.name} from Favorites.`;
+				}
+				return;
+			}
+
+			const row = event.target.closest('.recent-row:not(.is-empty)');
+			if (!row) return;
+			if (!explorerState.selectMode) {
+				if (window.matchMedia('(pointer: coarse)').matches && !event.target.closest('.finder-toggle, .finder-star, .finder-check')) {
+					const item = findItemById(row.dataset.id);
+					if (item?.type === 'folder') {
+						openFolderById(item.id);
+					} else if (item?.msgId) {
+						window.open(`/api/download/${item.msgId}`, '_blank', 'noopener');
+					}
+				}
+				return;
+			}
+			const checkBtn = event.target.closest('.finder-check');
+			applyRowSelection(row.dataset.id, {
+				ctrl: event.ctrlKey || event.metaKey,
+				shift: event.shiftKey,
+				toggleOnly: Boolean(checkBtn) || (!event.shiftKey && !event.ctrlKey && !event.metaKey),
+			});
+		});
+
+		let hoverDwellTimer = 0;
+		let hoverHideTimer = 0;
+		let hoverTargetId = null;
+		let hoverLastX = 0;
+		let hoverLastY = 0;
+
+		const hideHoverPreview = () => {
+			clearTimeout(hoverDwellTimer);
+			hoverDwellTimer = 0;
+			hoverTargetId = null;
+			if (!hoverPreviewPill.classList.contains('is-visible')) {
+				hoverPreviewPill.hidden = true;
+				return;
+			}
+			hoverPreviewPill.classList.remove('is-visible');
+			clearTimeout(hoverHideTimer);
+			hoverHideTimer = setTimeout(() => {
+				if (!hoverPreviewPill.classList.contains('is-visible')) {
+					hoverPreviewPill.hidden = true;
+				}
+			}, 220);
+		};
+
+		const showHoverPreview = (item, clientX, clientY) => {
+			if (!item || item.type === 'folder') return;
+			clearTimeout(hoverHideTimer);
+			hoverPreviewLens.className = `hover-preview-lens ${item.type || 'doc'}`;
+			hoverPreviewLens.innerHTML = iconMarkup[item.type] || iconMarkup.doc;
+			if (item.hasThumb && item.msgId) {
+				const img = document.createElement('img');
+				img.alt = '';
+				img.decoding = 'async';
+				img.src = `/api/thumb/${item.msgId}`;
+				img.addEventListener('error', () => img.remove(), { once: true });
+				hoverPreviewLens.appendChild(img);
+			}
+
+			hoverPreviewPill.classList.remove('is-visible');
+			hoverPreviewPill.hidden = false;
+			const pillW = hoverPreviewPill.offsetWidth || 240;
+			const pillH = hoverPreviewPill.offsetHeight || 148;
+			const left = Math.max(12, Math.min(window.innerWidth - pillW - 12, clientX - pillW / 2));
+			let top = clientY - pillH - 18;
+			if (top < 12) {
+				top = Math.min(window.innerHeight - pillH - 12, clientY + 22);
+				hoverPreviewPill.style.transformOrigin = 'center top';
+			} else {
+				hoverPreviewPill.style.transformOrigin = 'center bottom';
+			}
+			hoverPreviewPill.style.left = `${Math.round(left)}px`;
+			hoverPreviewPill.style.top = `${Math.round(top)}px`;
+			void hoverPreviewPill.offsetWidth;
+			hoverPreviewPill.classList.add('is-visible');
+		};
+
+		finderRows.addEventListener('pointermove', (event) => {
+			if (event.pointerType === 'touch') return;
+			const row = event.target.closest('.recent-row:not(.is-empty)');
+			const item = row?.dataset.id ? findItemById(row.dataset.id) : null;
+			if (!item || item.type === 'folder') {
+				hideHoverPreview();
+				return;
+			}
+			if (item.id === hoverTargetId && Math.hypot(event.clientX - hoverLastX, event.clientY - hoverLastY) <= 3) {
+				return;
+			}
+			if (hoverPreviewPill.classList.contains('is-visible')) {
+				hideHoverPreview();
+			}
+			clearTimeout(hoverDwellTimer);
+			hoverTargetId = item.id;
+			hoverLastX = event.clientX;
+			hoverLastY = event.clientY;
+			hoverDwellTimer = setTimeout(() => {
+				if (hoverTargetId === item.id) {
+					showHoverPreview(item, hoverLastX, hoverLastY);
+				}
+			}, 2500);
+		});
+
+		finderRows.addEventListener('pointerleave', hideHoverPreview);
+		finderRows.addEventListener('pointerdown', hideHoverPreview);
+		finderRows.addEventListener('scroll', hideHoverPreview, { passive: true });
+		window.addEventListener('blur', hideHoverPreview);
+		window.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') hideHoverPreview();
+		});
+
+		finderSelectBtn.addEventListener('click', () => {
+			if (consumePillDrag()) return;
+			triggerBounce(utilityPill);
+			explorerState.selectMode = !explorerState.selectMode;
+			if (!explorerState.selectMode) clearSelection();
+			renderExplorer();
+		});
+
+		finderSelectAllBtn.addEventListener('click', () => {
+			if (consumeActionsDrag()) return;
+			triggerBounce(headerActionsPill);
+			const visible = explorerState.visibleIds;
+			if (!visible.length) return;
+			if (explorerState.selectedIds.size === visible.length) {
+				clearSelection();
+			} else {
+				visible.forEach((id) => explorerState.selectedIds.add(id));
+				explorerState.selectionAnchorId = visible[0];
+			}
+			renderExplorer();
+		});
+
+		finderRows.addEventListener('dblclick', (event) => {
+			if (event.target.closest('.finder-toggle, .finder-star, .finder-check')) return;
+			const row = event.target.closest('.recent-row:not(.is-empty)');
+			const item = row?.dataset.id ? findItemById(row.dataset.id) : null;
+			if (!item) return;
+			if (item.type === 'folder') {
+				openFolderById(item.id);
+			} else if (item.msgId) {
+				window.open(`/api/download/${item.msgId}`, '_blank', 'noopener');
+			}
+		});
+
+		finderRows.addEventListener('keydown', (event) => {
+			const row = event.target.closest('.recent-row:not(.is-empty)');
+			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+				if (!explorerState.selectMode) return;
+				event.preventDefault();
+				explorerState.visibleIds.forEach((id) => explorerState.selectedIds.add(id));
+				if (explorerState.visibleIds.length && !explorerState.selectionAnchorId) {
+					explorerState.selectionAnchorId = explorerState.visibleIds[0];
+				}
+				renderExplorer();
+				return;
+			}
+			if (event.key === 'Escape' && explorerState.selectedIds.size) {
+				clearSelection();
+				renderExplorer();
+				return;
+			}
+			if (!row) return;
+			if (event.key === 'Enter') {
+				const item = findItemById(row.dataset.id);
+				if (item?.type === 'folder') {
+					openFolderById(item.id);
+				} else if (item?.msgId) {
+					window.open(`/api/download/${item.msgId}`, '_blank', 'noopener');
+				}
+				return;
+			}
+			const isGrid = explorerState.viewMode === 'grid';
+			if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || (isGrid && (event.key === 'ArrowLeft' || event.key === 'ArrowRight'))) {
+				event.preventDefault();
+				const visible = explorerState.visibleIds;
+				const idx = visible.indexOf(row.dataset.id);
+				let step = 1;
+				if (isGrid && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+					const allRows = [...finderRows.querySelectorAll('.recent-row:not(.is-empty)')];
+					const firstTop = allRows[0]?.offsetTop ?? 0;
+					const cols = Math.max(1, allRows.filter((el) => Math.abs(el.offsetTop - firstTop) < 4).length);
+					step = cols;
+				}
+				const delta = (event.key === 'ArrowDown' || event.key === 'ArrowRight') ? step : -step;
+				const nextIdx = Math.max(0, Math.min(visible.length - 1, idx + delta));
+				const nextId = visible[nextIdx];
+				if (!nextId) return;
+				if (explorerState.selectMode) {
+					applyRowSelection(nextId, { ctrl: event.ctrlKey || event.metaKey, shift: event.shiftKey });
+				}
+				const nextRow = finderRows.querySelector(`.recent-row[data-id="${CSS.escape(nextId)}"]`);
+				nextRow?.focus();
+			}
+		});
+
+		finderOpenBtn.addEventListener('click', () => {
+			const [first] = getSelectedItems();
+			if (first?.type === 'folder') openFolderById(first.id);
+		});
+
+		finderDownloadBtn.addEventListener('click', () => {
+			if (consumeActionsDrag()) return;
+			triggerBounce(headerActionsPill);
+			const files = getSelectedItems().filter((item) => item.type !== 'folder' && item.msgId);
+			files.forEach((item, index) => {
+				setTimeout(() => {
+					const link = document.createElement('a');
+					link.href = `/api/download/${item.msgId}?download=1`;
+					link.download = item.name;
+					document.body.appendChild(link);
+					link.click();
+					link.remove();
+				}, index * 220);
+			});
+		});
+
+		finderDeleteBtn.addEventListener('click', async () => {
+			if (consumeActionsDrag()) return;
+			triggerBounce(headerActionsPill);
+			const targets = getSelectedItems();
+			if (!targets.length) return;
+			finderDeleteBtn.disabled = true;
+			finderStatusText.textContent = targets.length === 1
+				? `Deleting ${targets[0].name}...`
+				: `Deleting ${targets.length} items...`;
+			try {
+				for (const item of targets) {
+					await apiRequest(`/api/items/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+				}
+				clearSelection();
+				await refreshFiles();
+				status.textContent = `Deleted ${targets.length} ${targets.length === 1 ? 'item' : 'items'}.`;
+			} catch (err) {
+				finderStatusText.textContent = err.message;
+			} finally {
+				finderDeleteBtn.disabled = false;
+			}
+		});
+
+		const setModalMsg = (text = '', isOk = false) => {
+			tgModalMsg.textContent = text;
+			tgModalMsg.classList.toggle('is-ok', isOk);
+		};
+
+		let loadedAvatarUserId = null;
+
+		const updateAccountSummaryUI = () => {
+			if (!tgState.authorized) {
+				loadedAvatarUserId = null;
+				accountAvatarImg.hidden = true;
+				accountAvatarImg.removeAttribute('src');
+				accountFallback.hidden = false;
+				accountFallback.classList.remove('is-online');
+				accountFallback.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4.5 3.6 11.4c-1.1.4-1.1 1.1-.2 1.4l4.4 1.4 1.7 5.2c.2.6.1.8.8.8.5 0 .8-.2 1.1-.5l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-13.9c.3-1.2-.5-1.8-1.6-1.4z"/></svg>';
+				accountDot.classList.remove('is-online');
+				accountButton.setAttribute('aria-label', 'Connect Telegram');
+				accountButton.title = 'Connect Telegram';
+				return;
+			}
+			const label = getRootDisplayLabel();
+			accountDot.classList.add('is-online');
+			accountButton.setAttribute('aria-label', label);
+			accountButton.title = label;
+
+			const uid = tgState.user?.id || 'me';
+			const initial = (tgState.user?.name || tgState.user?.username || 'T').trim().charAt(0).toUpperCase();
+			if (loadedAvatarUserId !== uid) {
+				loadedAvatarUserId = uid;
+				accountFallback.textContent = initial;
+				accountFallback.classList.add('is-online');
+				accountFallback.hidden = false;
+				accountAvatarImg.hidden = true;
+				accountAvatarImg.onload = () => {
+					accountAvatarImg.hidden = false;
+					accountFallback.hidden = true;
+				};
+				accountAvatarImg.onerror = () => {
+					accountAvatarImg.hidden = true;
+					accountFallback.hidden = false;
+				};
+				accountAvatarImg.src = `/api/auth/avatar?u=${encodeURIComponent(String(uid))}`;
+			}
+		};
+
+		const populateTargetsSelect = async () => {
+			try {
+				const data = await apiRequest('/api/targets');
+				tgState.targets = data.targets || [];
+				tgState.target = data.current || 'me';
+				tgTargetSelect.replaceChildren();
+				tgState.targets.forEach((t) => {
+					const opt = document.createElement('option');
+					opt.value = t.id;
+					opt.textContent = `${t.title} (${t.kind})`;
+					opt.selected = t.id === tgState.target;
+					tgTargetSelect.appendChild(opt);
+				});
+				updateAccountSummaryUI();
+				renderPathbar(explorerState.visibleIds.length);
+			} catch {}
+		};
+
+		const syncModalState = () => {
+			tgModalTitle.textContent = tgState.authorized ? 'Telegram Account' : 'Connect Telegram';
+			tgAuthView.hidden = tgState.authorized;
+			tgConnectedView.hidden = !tgState.authorized;
+			if (tgState.authorized) {
+				const name = tgState.user?.name || 'Telegram User';
+				const userTag = tgState.user?.username ? ` (@${tgState.user.username})` : '';
+				tgUserSummary.textContent = `Signed in as ${name}${userTag}. Pick where tCloud stores your files:`;
+				populateTargetsSelect();
+			}
+		};
+
+		const openTgModal = (hint = '') => {
+			setModalMsg(hint, false);
+			syncModalState();
+			tgModalBackdrop.hidden = false;
+			if (!tgState.authorized) {
+				(tgCodeField.hidden ? tgPhoneInput : tgCodeInput).focus();
+			}
+		};
+
+		const closeTgModal = () => {
+			tgModalBackdrop.hidden = true;
+			setModalMsg('');
+		};
+
+		const refreshFiles = async () => {
+			refreshFilesBtn.classList.add('is-spinning');
+			try {
+				const data = await apiRequest('/api/files');
+				tgState.authorized = Boolean(data.authorized);
+				tgState.loading = false;
+				tgState.user = data.user || null;
+				tgState.target = data.target || 'me';
+				rebuildDriveTree(data.folders || [], data.files || []);
+				if (tgState.authorized && !tgState.targets.length) {
+					populateTargetsSelect();
+				} else {
+					updateAccountSummaryUI();
+				}
+				renderExplorer();
+				if (!driveInfoBackdrop.hidden) openDriveInfo();
+			} catch (err) {
+				tgState.loading = false;
+				renderExplorer();
+				finderStatusText.textContent = err.message;
+			} finally {
+				refreshFilesBtn.classList.remove('is-spinning');
+			}
+		};
+
+		const uploadFilesToTelegram = async (fileList) => {
+			const files = [...fileList];
+			if (!files.length) return;
+			if (!tgState.authorized) {
+				openTgModal('Sign in to Telegram first to upload files.');
+				return;
+			}
+			const chain = findFolderChain(explorerState.pathIds);
+			const activeFolderId = explorerState.mode === 'drive' && chain.length ? chain[chain.length - 1].id : '';
+			const form = new FormData();
+			if (activeFolderId) form.append('folder', activeFolderId);
+			files.forEach((file) => form.append('file', file, file.name));
+
+			finderStatusText.textContent = `Uploading ${files.length} file${files.length === 1 ? '' : 's'} to Telegram...`;
+			try {
+				const result = await apiRequest('/api/upload', { method: 'POST', body: form });
+				await refreshFiles();
+				const uploadedIds = (result.files || []).map((f) => f.id);
+				clearSelection();
+				if (explorerState.selectMode) {
+					uploadedIds.forEach((id) => explorerState.selectedIds.add(id));
+					if (uploadedIds.length) explorerState.selectionAnchorId = uploadedIds[0];
+				}
+				if (explorerState.mode === 'favorites') {
+					setExplorerView('drive', explorerState.pathIds);
+				} else {
+					renderExplorer();
+				}
+				status.textContent = `Uploaded ${files.length} file${files.length === 1 ? '' : 's'} to Telegram.`;
+			} catch (err) {
+				finderStatusText.textContent = err.message;
+			}
+		};
+
+		accountButton.addEventListener('click', () => {
+			if (consumeProfileDrag()) return;
+			triggerBounce(accountButton);
+			openTgModal();
+		});
+		tgModalClose.addEventListener('click', closeTgModal);
+		tgModalBackdrop.addEventListener('click', (event) => {
+			if (event.target === tgModalBackdrop) closeTgModal();
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && !driveInfoBackdrop.hidden) {
+				closeDriveInfo();
+			}
+		});
+
+		tgSendCodeBtn.addEventListener('click', async () => {
+			const phone = tgPhoneInput.value.trim();
+			if (!phone) {
+				setModalMsg('Enter your phone number with country code (e.g. +91...).');
+				tgPhoneInput.focus();
+				return;
+			}
+			tgSendCodeBtn.disabled = true;
+			setModalMsg('Requesting verification code...');
+			try {
+				await apiRequest('/api/auth/send-code', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ phone }),
+				});
+				tgCodeField.hidden = false;
+				tgVerifyBtn.hidden = false;
+				tgSendCodeBtn.textContent = 'Resend Code';
+				setModalMsg('Verification code sent in your Telegram app.', true);
+				tgCodeInput.focus();
+			} catch (err) {
+				setModalMsg(err.message);
+			} finally {
+				tgSendCodeBtn.disabled = false;
+			}
+		});
+
+		tgVerifyBtn.addEventListener('click', async () => {
+			const phone = tgPhoneInput.value.trim();
+			const code = tgCodeInput.value.trim();
+			const password = tgPassInput.value;
+			if (!code && tgPassField.hidden) {
+				setModalMsg('Enter the verification code sent to Telegram.');
+				tgCodeInput.focus();
+				return;
+			}
+			tgVerifyBtn.disabled = true;
+			setModalMsg('Signing in...');
+			try {
+				const res = await apiRequest('/api/auth/sign-in', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ phone, code, password }),
+				});
+				if (res.needsPassword) {
+					tgPassField.hidden = false;
+					setModalMsg('Two-step verification is enabled. Enter your 2FA password.');
+					tgPassInput.focus();
+					return;
+				}
+				tgState.authorized = true;
+				tgState.user = res.user || null;
+				tgCodeField.hidden = true;
+				tgPassField.hidden = true;
+				tgVerifyBtn.hidden = true;
+				tgCodeInput.value = '';
+				tgPassInput.value = '';
+				closeTgModal();
+				await refreshFiles();
+			} catch (err) {
+				setModalMsg(err.message);
+			} finally {
+				tgVerifyBtn.disabled = false;
+			}
+		});
+
+		tgTargetSelect.addEventListener('change', async () => {
+			const target = tgTargetSelect.value;
+			setModalMsg('Switching storage destination...');
+			try {
+				await apiRequest('/api/target', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ target }),
+				});
+				tgState.target = target;
+				explorerState.pathIds = [];
+				updateAccountSummaryUI();
+				await refreshFiles();
+				setModalMsg('Storage destination updated.', true);
+			} catch (err) {
+				setModalMsg(err.message);
+			}
+		});
+
+		tgCreateChannelBtn.addEventListener('click', async () => {
+			tgCreateChannelBtn.disabled = true;
+			setModalMsg('Creating private tCloud Storage channel...');
+			try {
+				await apiRequest('/api/targets/create', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ title: 'tCloud Storage' }),
+				});
+				await populateTargetsSelect();
+				await refreshFiles();
+				setModalMsg('Created private channel "tCloud Storage".', true);
+			} catch (err) {
+				setModalMsg(err.message);
+			} finally {
+				tgCreateChannelBtn.disabled = false;
+			}
+		});
+
+		tgLogoutBtn.addEventListener('click', async () => {
+			tgLogoutBtn.disabled = true;
+			try {
+				await apiRequest('/api/auth/logout', { method: 'POST' });
+				tgState.authorized = false;
+				tgState.user = null;
+				tgState.targets = [];
+				driveRoot = [];
+				explorerState.pathIds = [];
+				clearSelection();
+				updateAccountSummaryUI();
+				syncModalState();
+				renderExplorer();
+				setModalMsg('Signed out.', true);
+			} catch (err) {
+				setModalMsg(err.message);
+			} finally {
+				tgLogoutBtn.disabled = false;
+			}
+		});
+
+		newFolderBtn.addEventListener('click', () => {
+			if (!tgState.authorized) {
+				openTgModal();
+				return;
+			}
+			inlineFolderForm.hidden = false;
+			inlineFolderInput.value = '';
+			inlineFolderInput.focus();
+		});
+
+		inlineFolderCancel.addEventListener('click', () => {
+			inlineFolderForm.hidden = true;
+		});
+
+		inlineFolderForm.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const name = inlineFolderInput.value.trim();
+			if (!name) return;
+			const chain = findFolderChain(explorerState.pathIds);
+			const parent = explorerState.mode === 'drive' && chain.length ? chain[chain.length - 1].id : null;
+			try {
+				await apiRequest('/api/folders', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ name, parent }),
+				});
+				inlineFolderForm.hidden = true;
+				await refreshFiles();
+				status.textContent = `Created folder ${name}.`;
+			} catch (err) {
+				finderStatusText.textContent = err.message;
+			}
+		});
+
+		refreshFilesBtn.addEventListener('click', () => refreshFiles());
+
+		finderSection.addEventListener('dragover', (event) => {
+			if (!event.dataTransfer?.types?.includes('Files')) return;
+			event.preventDefault();
+			finderSection.classList.add('is-drop-active');
+		});
+		finderSection.addEventListener('dragleave', () => {
+			finderSection.classList.remove('is-drop-active');
+		});
+		finderSection.addEventListener('drop', (event) => {
+			finderSection.classList.remove('is-drop-active');
+			if (!event.dataTransfer?.files?.length) return;
+			event.preventDefault();
+			uploadFilesToTelegram(event.dataTransfer.files);
+		});
+
+		searchToggle.addEventListener('click', () => {
+			if (consumePillDrag()) return;
+			const nextOpen = !utilityPill.classList.contains('is-search-open');
+			setSearchOpen(nextOpen, nextOpen);
+		});
+
+		navButtons.forEach((button) => {
+			button.addEventListener('click', () => {
+				if (suppressNavClick) {
+					suppressNavClick = false;
+					return;
+				}
+				setActiveNavTab(button, true);
+				if (button.id === 'navUpload') {
+					if (!tgState.authorized) {
+						openTgModal('Sign in to Telegram to upload files.');
+						return;
+					}
+					fileInput.click();
+				} else if (button.id === 'uploadButton') {
+					setExplorerView('favorites', []);
+					status.textContent = 'Showing Favorites.';
+				} else if (button.id === 'recentButton') {
+					setExplorerView('recents', []);
+					status.textContent = 'Showing Recents.';
+				} else if (button.id === 'connectButton') {
+					setExplorerView('drive', []);
+					if (!tgState.authorized && !tgState.loading) {
+						openTgModal();
+					}
+					status.textContent = 'Exploring tCloud drive.';
+				}
+			});
+		});
+
+		searchInput.addEventListener('input', () => {
+			searchClear.hidden = !searchInput.value;
+			explorerState.query = searchInput.value;
+			renderExplorer();
+		});
+		searchClear.addEventListener('click', () => {
+			searchInput.value = '';
+			searchClear.hidden = true;
+			explorerState.query = '';
+			renderExplorer();
+			searchInput.focus();
+		});
+		searchInput.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') setSearchOpen(false, true);
+		});
+
+		fileInput.addEventListener('change', (event) => {
+			const files = [...event.target.files];
+			fileInput.value = '';
+			if (files.length) uploadFilesToTelegram(files);
+		});
+
+		renderExplorer();
+		refreshFiles();
+		if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+			navigator.serviceWorker.register('/sw.js').catch(() => {});
+		}
+	</script>
+</body>
+</html>

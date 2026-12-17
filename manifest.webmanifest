@@ -1,0 +1,24 @@
+{
+  "name": "Telegram Cloud",
+  "short_name": "tCloud",
+  "description": "Telegram Cloud file manager and media browser",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121210",
+  "theme_color": "#121210",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

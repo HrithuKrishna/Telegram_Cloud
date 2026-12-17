@@ -1,0 +1,10 @@
+.env
+*.session
+*.session-journal
+tdrive_meta.json
+__pycache__/
+tmp_uploads/
+build/
+dist/
+*.spec
+logo.ico
